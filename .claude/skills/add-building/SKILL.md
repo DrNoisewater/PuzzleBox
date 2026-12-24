@@ -35,8 +35,9 @@ A building is one file in `js/buildings/`. It lists parts, and each part is an o
 | `turn` | Shifts the first cut, as a share of the way round. For a square tower with 4 columns use `.125`, so pieces center on the faces and not the corners |
 | `tip`, `size` | Where the topper lands when the part is done, and how big it is |
 | `lift(t, s)` | Raises the edge, for gables and upturned eaves |
+| `warp(x, y, z)` | Moves every point of the finished shape, `[x, y, z]` in meters: a tower that leans, a leg that curves, a wall that follows a hill |
 
-On the building: `spread(g)` and `open` (parts stand apart, then slide together at the end), `order`, `decor()`, `topper(s)`, `night` (`snow`, `petals`, `magic` or `beam`), `sizes`, `level`.
+On the building: `spread(g)` and `open` (parts stand apart, then slide together at the end), `order`, `decor()`, `topper(s, group)`, `night` (`snow`, `petals`, `magic` or `beam`), `sizes`, `level`.
 
 `GLOW` marks what lights up at night. `GOLD` marks metal.
 

@@ -4,7 +4,7 @@ A box of calm, beautiful puzzles for phones and computers. The first compartment
 
 ![The home page, a jigsaw, a castle being built, and the canal houses at night](docs/snug.jpg)
 
-60 paintings in seven sets, from 12 to 500 pieces. Seven buildings, each in three sizes. Your own photos too.
+60 paintings in seven sets, from 12 to 500 pieces. Fifteen buildings, from a striped lighthouse to the Colosseum and the Great Wall, each in three sizes. Your own photos too.
 
 ## Play it
 

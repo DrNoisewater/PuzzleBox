@@ -22,7 +22,7 @@ def look(id, step):
     V = [('front', dict(yaw=.35)), ('right', dict(yaw=1.7)), ('back', dict(yaw=3.4, pitch=-.3)), ('above', dict(yaw=-.7, pitch=-.8)), ('empty', dict(yaw=-.5, blank=1, open=1)), ('apart', dict(yaw=.6, open=1, pitch=-.3)), ('night', dict(yaw=.3, night=1)), ('close', dict(yaw=.3, zoom=2.3, y=.4))]
     with sync_playwright() as p:
         b, g = bench(p, id, w=640, h=760); o = Image.new('RGB', (2560, 1520))
-        for i, (n, k) in enumerate(V): r = shot(g, OUT + 'v.png', step, 640, 760, k); o.paste(Image.open(OUT + 'v.png').convert('RGB'), (640 * (i % 4), 760 * (i // 4)))
+        for i, (n, k) in enumerate(V): r = shot(g, OUT + id + '-v.png', step, 640, 760, k); o.paste(Image.open(OUT + id + '-v.png').convert('RGB'), (640 * (i % 4), 760 * (i // 4)))
         o.resize((1920, 1140)).save(OUT + id + '.jpg', quality=88); print(r, 'See', OUT + id + '.jpg'); print('\n'.join(g.errors)); b.close()
 def check(L):
     good = True

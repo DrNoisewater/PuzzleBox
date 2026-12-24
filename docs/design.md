@@ -115,7 +115,7 @@ You can always play something you like, at any size and any level. Only pictures
 |   | Open from the start | Unlocks |
 | --- | --- | --- |
 | Pictures | 18 paintings, plus today’s puzzle | 42 paintings, in any order you choose |
-| Buildings | All seven, at every size |   |
+| Buildings | All fifteen, at every size |   |
 | Your own photos |   | After your first finished puzzle, even a 12-piece one |
 | Piece counts, 12 to 500 | All of them |   |
 | Easy, Medium, Expert | All of them |   |
@@ -195,7 +195,7 @@ A computer is the best way to play, and the phone still has to feel complete. Th
 
 ## 3D puzzles
 
-Buildings come first, and seven are in the game. The Moon is out. It’s nearly all one color, so every piece would look alike.
+Buildings come first, and fifteen are in the game. The Moon is out. It’s nearly all one color, so every piece would look alike.
 
 | Kind | How it plays | Why it’s good | Work |
 | --- | --- | --- | --- |
@@ -212,7 +212,7 @@ The hard part is seeing the spot you need, so the buildings leave room for your 
 
 The levels work a little differently here. Pieces never need turning, and the level sets how much color shows on the white model: soft on Easy, faint on Medium, none on Expert.
 
-### The seven buildings
+### The fifteen buildings
 
 | Building | Pieces | When night falls |
 | --- | --- | --- |
@@ -223,6 +223,16 @@ The levels work a little differently here. Pieces never need turning, and the le
 | The fairy-tale castle | 71, 108 or 185 | Drifting lights |
 | The Taj Mahal | 72, 109 or 184 | Drifting lights |
 | St. Basil’s Cathedral | 79, 116 or 187 | Snow |
+| The Leaning Tower of Pisa | 51, 84 or 144 | Blossom petals |
+| The Treasury at Petra | 58, 92 or 174 | Drifting lights, and the candles in front |
+| The Colosseum | 60, 103 or 172 | Drifting lights |
+| The pyramid at Chichén Itzá | 60, 89 or 174 | Drifting lights |
+| The Statue of Liberty | 61, 103 or 175 | Snow, and the torch |
+| The Temple of Heaven | 66, 100 or 158 | Blossom petals |
+| The Great Wall of China | 69, 94 or 152 | Snow |
+| The Eiffel Tower | 71, 100 or 170 | Drifting lights |
+
+Real landmarks are mostly one color of stone, which would make every piece look alike. So each one is painted with a story: the Great Wall runs through the four seasons, the pyramid wears the colors it had when it was new, the Eiffel Tower goes from red-brown to gold, and every gallery at Pisa has something different going on.
 
 ### Which buildings next
 
@@ -233,7 +243,10 @@ The best ones give every part its own color or pattern, and have parts that can 
 | A windmill in a tulip field | The sails turn when you finish it |
 | A gingerbread house | Every piece has its own candy, so it’s the easiest to start |
 | A crooked haunted house | Each room is a different color, and it’s made for the night ending |
-| Notre-Dame | The rose windows glow. The hardest of the four |
+| Notre-Dame | The rose windows glow. The hardest of these |
+| The Parthenon | Shown brightly painted, as it was when new |
+
+Left out on purpose: Christ the Redeemer and the Sydney Opera House, because pictures of them can have rights attached, and Machu Picchu, because plain gray ruins make pieces nobody can place. The Eiffel Tower only lights its lamps and windows at night, not the modern light show, which has rights of its own.
 
 ## Puzzle Box
 
@@ -246,7 +259,7 @@ All of this progress lands in the same place, so an evening of ring puzzles can 
 | Order | Kind | Why here |
 | --- | --- | --- |
 | 1 | Jigsaws | Playable now |
-| 2 | 3D puzzles | Playable now, with seven buildings |
+| 2 | 3D puzzles | Playable now, with fifteen buildings |
 | 3 | Ring puzzles | Quick to build, and works with every painting we have |
 | 4 | Puzzle boxes | The signature kind. Each box is designed by hand, so start with three and hide something in every one |
 | 5 | Stained glass | A calm one with a beautiful ending |
@@ -278,9 +291,9 @@ The checks also protect saved games. They stop a release that would move a secre
 
 ## Build order
 
-Sixty paintings, seven buildings and both of their secrets are in the game now. The next step is playing them and tuning the feel.
+Sixty paintings, fifteen buildings and both of their secrets are in the game now. The next step is playing them and tuning the feel.
 
-1. **In the game now.** Points, named parts, uncovering pictures, earned hints, drawer rules, switching puzzles, three screen layouts, 60 paintings in sets, seven buildings, the secret picture and the secret build.
+1. **In the game now.** Points, named parts, uncovering pictures, earned hints, drawer rules, switching puzzles, three screen layouts, 60 paintings in sets, fifteen buildings, the secret picture and the secret build.
 1. **Next: tune by playing.** Finish two paintings and a building at different sizes, note where it drags, then adjust points and the size of the parts.
 1. **Then the Puzzle Box front page.** With two kinds of puzzle in the game, it has a job to do.
 1. **After that,** ring puzzles, then the first three puzzle boxes.
