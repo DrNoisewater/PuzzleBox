@@ -24,6 +24,7 @@ def open_page(p, path='/index.html', w=390, h=780, dpr=2, touch=True):
     global URL
     if not URL: v = serve(); threading.Thread(target=v.serve_forever, daemon=True).start(); URL = f'http://127.0.0.1:{v.server_port}'
     b = p.chromium.launch(executable_path=chrome(), args=['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist']); c = b.new_context(viewport={'width': w, 'height': h}, device_scale_factor=dpr, has_touch=touch, is_mobile=touch); g = c.new_page(); g.errors = []
+    if os.environ.get('SNUG_SLOW'): c.new_cdp_session(g).send('Emulation.setCPUThrottlingRate', dict(rate=float(os.environ['SNUG_SLOW'])))      # SNUG_SLOW=4 plays the tests like a slow phone
     g.route('**/three.module.min.js', lambda r: r.fulfill(path=three(), content_type='text/javascript')); g.route('**/fonts.g*/**', lambda r: r.abort()); g.on('pageerror', lambda e: g.errors.append(str(e))); g.on('console', lambda m: g.errors.append(m.text[:300]) if m.type == 'error' and 'ERR_' not in m.text else None); g.goto(URL + path); return b, g
 if __name__ == '__main__':
     lan = '--lan' in sys.argv; v = serve('0.0.0.0' if lan else '127.0.0.1', 8000); print('Open http://localhost:8000')

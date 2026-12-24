@@ -26,11 +26,12 @@ def secrets(p):
     b, g = start(p); r = g.evaluate("""async()=>{const {piecesFound}=await import('/js/points.js'),{rng}=await import('/js/cut.js'),fx=Array.from({length:42},(_,i)=>'k'+i),got=[]; let last=[],bad=0; for(const k of ['k3','new1','k9','new2','new3','k40','k0','new4',...fx,'new5','new6']){got.push(k); const s=piecesFound([...new Set(got)],fx,42,99,rng); if(last.some(i=>!s.includes(i))||new Set(s).size!==s.length)bad++; last=s;} return [bad,last.length]}"""); ok(r == [0, 42], f'found pieces moved or went missing: {r}'); clean(g); b.close()
 def jigsaw(p):
     b, g = start(p); play(g, painting(), wait=2500, freeze=False); f = Finger(g)
-    if g.evaluate('snug.game.open') < 0: g.evaluate("document.querySelectorAll('.tab')[0].click()"); g.wait_for_timeout(700)
+    if g.evaluate('snug.game.open') < 0: g.evaluate("document.querySelectorAll('.tab')[0].click()")
+    still(g)
     s = g.evaluate("(()=>{const q=snug.game;for(const i of q.drawers[0].list){const w=q.where(i);if(w.y>q.T.y+40&&w.y<q.T.y+q.T.h-60){q.rt[i]=0;return [w.x,w.y,i]}}})()"); f.drag((s[0], s[1]), (120, 560), out=-60, lift=False); t = g.evaluate("(i=>{const q=snug.game,[a,b]=q.v.project(q.hold.ax,q.hold.ay,0);return [a,b+q.hold.raise]})(%d)" % s[2])
     for k in range(1, 9): f.send('touchMove', [(120 + (t[0] - 120) * k / 8, 560 + (t[1] - 560) * k / 8)]); g.wait_for_timeout(40)
-    g.wait_for_timeout(400); f.send('touchEnd', []); g.wait_for_timeout(1500); r = g.evaluate(info); ok(r['placed'] == 1, 'a piece dropped on its spot did not snap in'); ok(r['open'] == -1, 'the drawer opened by itself after a piece'); ok(r['pts'] > 0, 'no points for a piece')
-    g.evaluate("document.getElementById('undo').click()"); g.wait_for_timeout(500); ok(g.evaluate(info)['placed'] == 0, 'undo did not take the piece back')
+    g.wait_for_timeout(400); f.send('touchEnd', []); until(g, 'snug.game.placed()', 1); g.wait_for_timeout(1200); r = g.evaluate(info); ok(r['placed'] == 1, 'a piece dropped on its spot did not snap in'); ok(r['open'] == -1, 'the drawer opened by itself after a piece'); ok(r['pts'] > 0, 'no points for a piece')
+    g.evaluate("document.getElementById('undo').click()"); ok(until(g, 'snug.game.placed()', 0) == 0, 'undo did not take the piece back')
     g.evaluate(STEP); g.evaluate("G.sort('edges'); step(1)"); ok(sum(1 for n in g.evaluate(info)['drawer'] if n) > 2, 'sorting did not fill the drawers'); g.evaluate("document.getElementById('hint').click(); step(1)"); ok(g.evaluate(info)['hints'] == 1, 'no hint'); shot(g, 'jigsaw'); g.evaluate("for(let i=0;i<G.n;i++) place(i); step(8)"); g.wait_for_timeout(500); r = g.evaluate(info); ok(r['done'] and g.evaluate("!document.getElementById('win').hidden"), 'finishing did not work'); clean(g); shot(g, 'jigsaw-done'); b.close()
 def buildings(p):
     for id in [k for k in re_ids() if k != 'secret3']:
@@ -39,13 +40,14 @@ def buildings(p):
 def resting(p):
     """In 3D, a piece dropped off the building or in the wrong place waits on the screen."""
     b, g = start(p); play(g, building(g, 'lighthouse'), wait=2200, freeze=False); f = Finger(g); st = "(()=>{const q=snug.game;return [q.placed(),q.bench.size,q.drawers[0].list.length]})()"; n = g.evaluate('snug.game.n')
-    if g.evaluate('snug.game.open') < 0: g.evaluate("document.querySelectorAll('.tab')[0].click()"); g.wait_for_timeout(700)
-    s = g.evaluate("(()=>{const q=snug.game;const i=q.drawers[0].list.find(i=>{const w=q.where(i);return w.y>q.T.y+40&&w.y<q.T.y+q.T.h-60}),w=q.where(i);return [w.x,w.y,i]})()"); f.drag((s[0], s[1]), (70, 660), out=-60); g.wait_for_timeout(700); ok(g.evaluate(st) == [0, 1, n - 1], 'the piece did not stay where it was put')
-    v = g.evaluate("(()=>{snug.game.persist();return JSON.stringify(snug.game.save)})()"); g.evaluate("document.getElementById('back').click()"); g.wait_for_timeout(400); g.evaluate('s=>snug.play(JSON.parse(s))', v); g.wait_for_timeout(1500); ok(g.evaluate(st) == [0, 1, n - 1], 'the resting piece was lost after reopening')
-    t = g.evaluate("(i=>{const q=snug.game,[x,y]=q.restAt(i),N=q.cut.pieces[i].N,v=q.v;q.shut(true);q.goal=null;v.c.yaw=Math.atan2(N[0],N[2]);v.aim();v.dirty=true;const h=q.homeOf(i).project(v.cam);return [x,y,(h.x+1)/2*v.w,(1-h.y)/2*v.H+Math.min(60,Math.max(34,28+v.c.ppu*.3))]})(%d)" % s[2]); g.wait_for_timeout(500); f.drag((t[0], t[1]), (t[2], t[3]), hold=500); g.wait_for_timeout(600); ok(g.evaluate(st) == [1, 0, n - 1], 'picking the piece up again and placing it did not work'); clean(g); b.close()
+    if g.evaluate('snug.game.open') < 0: g.evaluate("document.querySelectorAll('.tab')[0].click()")
+    still(g)
+    s = g.evaluate("(()=>{const q=snug.game;const i=q.drawers[0].list.find(i=>{const w=q.where(i);return w.y>q.T.y+40&&w.y<q.T.y+q.T.h-60}),w=q.where(i);return [w.x,w.y,i]})()"); f.drag((s[0], s[1]), (70, 660), out=-60); ok(until(g, st, [0, 1, n - 1]) == [0, 1, n - 1], 'the piece did not stay where it was put')
+    v = g.evaluate("(()=>{snug.game.persist();return JSON.stringify(snug.game.save)})()"); g.evaluate("document.getElementById('back').click()"); g.wait_for_timeout(400); g.evaluate('s=>snug.play(JSON.parse(s))', v); ok(until(g, st, [0, 1, n - 1]) == [0, 1, n - 1], 'the resting piece was lost after reopening')
+    g.wait_for_timeout(1500); still(g); t = g.evaluate("(i=>{const q=snug.game,[x,y]=q.restAt(i),N=q.cut.pieces[i].N,v=q.v;q.shut(true);q.goal=null;v.c.yaw=Math.atan2(N[0],N[2]);v.aim();v.dirty=true;const h=q.homeOf(i).project(v.cam);return [x,y,(h.x+1)/2*v.w,(1-h.y)/2*v.H+Math.min(60,Math.max(34,28+v.c.ppu*.3))]})(%d)" % s[2]); g.wait_for_timeout(500); f.drag((t[0], t[1]), (t[2], t[3]), hold=500); ok(until(g, st, [1, 0, n - 1]) == [1, 0, n - 1], 'picking the piece up again and placing it did not work'); clean(g); b.close()
 def switching(p):
     b, g = start(p); play(g, painting(key='p1'), wait=1500, freeze=False); g.evaluate("(()=>{const q=snug.game;q.persist()})()"); play(g, building(g, 'lighthouse', key='p2'), wait=2000, freeze=False); g.evaluate('snug.game.persist()'); clean(g)
-    for id, solid in (('p1', False), ('p2', True), ('p1', False)): g.evaluate("i=>{document.getElementById('more').click();document.querySelector(`#jump [data-j=\"${i}\"]`).click()}", id); g.wait_for_timeout(2200); ok(g.evaluate('[!!snug.game.solid,snug.game.running,snug.game.save.id]') == [solid, True, id], f'switching to {id} did not work')
+    for id, solid in (('p1', False), ('p2', True), ('p1', False)): g.evaluate("i=>{document.getElementById('more').click();document.querySelector(`#jump [data-j=\"${i}\"]`).click()}", id); ok(until(g, '[!!snug.game.solid,snug.game.running,snug.game.save.id]', [solid, True, id]) == [solid, True, id], f'switching to {id} did not work')
     clean(g); b.close()
 def layouts(p):
     N = []

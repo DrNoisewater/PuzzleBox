@@ -8,6 +8,8 @@ A casual 3D puzzle game. Phones come first, computers matter just as much. `docs
 - Play: `python3 dev/serve.py`, then http://localhost:8000 (`--lan` for a phone on the same Wi-Fi)
 - Everything: `python3 dev/check.py` (about 5 minutes). Skip the slow reach check with `--quick`.
 - One test: `python3 dev/tests/game.py jigsaw` (cuts, solids, home, secrets, jigsaw, resting, switching, buildings, layouts)
+- Slow phone: `SNUG_SLOW=4 python3 dev/tests/game.py jigsaw resting switching` plays them at a quarter of the speed.
+- GitHub runs the same checks on every push to `main` (about 13 minutes). Its pictures are attached to the run.
 - Pictures from every tool land in `dev/out/`. Open them and look. Passing tests don't mean it looks good.
 
 ## Where things are

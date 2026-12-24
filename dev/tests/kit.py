@@ -12,10 +12,19 @@ window.put=i=>{ if(G.g[i])return; if(G.bench.has(i))G.bench.delete(i); else {con
 def start(p, **k):
     b, g = open_page(p, **k); g.wait_for_function("window.snugReady&&document.getElementById('load').classList.contains('off')", timeout=90000); g.evaluate("for(const k of ['pull','turn','snap','pick','zoom','spin','tower','again']){snug.store.prefs.tips[k]=1;snug.store.prefs.tips['3'+k]=1}"); return b, g
 def play(g, save, wait=900, freeze=True):
-    g.evaluate('s=>snug.play(s)', save); g.wait_for_timeout(wait)
+    g.evaluate('s=>snug.play(s)', save); g.wait_for_function('k=>snug.game.running&&snug.game.save&&snug.game.save.id===k', arg=save['id'], timeout=60000); g.wait_for_timeout(wait)
     if freeze: g.evaluate(STEP); g.evaluate('step(1)')
 def painting(id='starry-night', c=8, r=6, level='classic', **k): q = PICS[id]; return dict(v=1, id=k.pop('key', 't1'), pic=dict(kind='art', id=id), cols=c, rows=r, aspect=q['w'] / q['h'], seed=5, level=level, size=48, guide=None, t=0, hints=0, placed=0, at=1, **k)
 def building(g, id, step=0, level='classic', key='b1'): n = g.evaluate('([a,b])=>snug.piecesIn(a,b)', [id, step]); return dict(v=1, id=key, kind='build', pic=dict(kind='build', id=id), step=step, cols=1, rows=n, aspect=1, seed=9, level=level, size=f'{id}-{step}', guide=None, t=0, hints=0, placed=0, at=1)
+def still(g):                                            # wait until the drawer has stopped sliding, however slow this computer is
+    g.evaluate("""async()=>{const q=snug.game,snap=()=>JSON.stringify([q.open,q.drawers.flatMap(d=>d.list.slice(0,6)).map(i=>{const w=q.where(i);return [Math.round(w.x),Math.round(w.y)]})]);let a=snap(),same=0;for(let k=0;k<200&&same<3;k++){for(let f=0;f<3;f++)await new Promise(requestAnimationFrame);await new Promise(r=>setTimeout(r,80));const b=snap();same=b===a?same+1:0;a=b}}""")
+def until(g, js, want, t=12):                            # wait for something to become true, and give back what it is in the end
+    import time; end = time.time() + t; v = None
+    while time.time() < end:
+        v = g.evaluate(js)
+        if v == want: break
+        g.wait_for_timeout(120)
+    return v
 class Finger:
     def __init__(s, g): s.g = g; s.c = g.context.new_cdp_session(g); s.o = g.evaluate("(()=>{const r=document.getElementById('stage').getBoundingClientRect();return [r.x,r.y]})()")
     def send(s, t, pts): s.c.send('Input.dispatchTouchEvent', dict(type=t, touchPoints=[dict(x=x + s.o[0], y=y + s.o[1], id=i) for i, (x, y) in enumerate(pts)]))
