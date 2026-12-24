@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Snug jigsaw</title>
+<meta name="claude:search" content="A 3D jigsaw puzzle game for phone and computer. Players pull thick cardboard pieces out of wooden drawers, turn them, and click them into a framed picture on a felt table. Pictures are famous public-domain paintings with a new one each day, or the player's own photo, cut from 12 to 500 pieces. Points uncover new pictures, and secret pieces build a hidden puzzle. Finished pictures open into a scene with depth. Dark mulberry room, warm wood, casual puzzle game.">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Lilita+One&display=swap">
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js"}}</script>
+<style>
+/* One evening-lit room in both themes: mulberry wall, walnut and maple, coral for the thing to press. */
+:root{color-scheme:dark;--wall:#2a1420;--panel:#3b1e2f;--line:#5e3a4d;--cream:#fdeee0;--soft:#d9b9bf;--coral:#ff7352;--gold:#ffc862;--ink:#2a1420;--claude-color:#fdeee0;--claude-background:transparent}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0}
+body{background:var(--wall);color:var(--cream);font:16px/1.5 Figtree,system-ui,sans-serif;overflow:hidden;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}
+h1,h2,h3{font-family:"Lilita One","Arial Rounded MT Bold",Figtree,sans-serif;font-weight:400;line-height:1.05;margin:0;letter-spacing:.005em}
+p{margin:0}
+button{font:600 16px/1.2 Figtree,system-ui,sans-serif;color:inherit;background:none;border:0;padding:0;cursor:pointer;touch-action:manipulation}
+button:disabled{opacity:.35;cursor:default}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+svg.i{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;display:block}
+.go{background:var(--coral);color:#2a0d08;border-radius:14px;min-height:52px;padding:0 24px;font-weight:700;font-size:17px;box-shadow:0 3px 0 #b8432a,0 10px 24px #0006}
+.go:active{transform:translateY(2px);box-shadow:0 1px 0 #b8432a}
+.alt{border-radius:14px;min-height:52px;padding:0 20px;background:#fdeee01c;border:1.5px solid #fdeee055}
+.sq{width:48px;height:48px;border-radius:14px;display:grid;place-items:center;flex:none}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+#home{position:absolute;inset:0;overflow-y:auto;overflow-x:clip;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+#hero{position:relative;height:min(78vh,720px);min-height:460px;overflow:hidden;background:#3a2033}
+#hero canvas{position:absolute;inset:0;width:100%;height:100%;opacity:0;transition:opacity .7s}#hero canvas.on{opacity:1}
+#hero::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(#2a1420d9,#2a142000 22%,#2a142000 48%,#2a1420e6 82%,var(--wall))}
+#hero>header{position:absolute;z-index:2;inset:0 0 auto;display:flex;align-items:center;gap:6px;padding:10px 12px 10px max(18px,4vw)}
+#hero>header h1{font-size:38px;margin-right:auto;text-shadow:0 2px 12px #0008}
+.today{position:absolute;z-index:2;left:max(18px,4vw);right:max(18px,4vw);bottom:18px;display:grid;gap:4px;max-width:620px}
+.today h2{font-size:clamp(32px,8vw,48px);text-shadow:0 2px 16px #000a;text-wrap:balance}
+.today p{color:#f2d9d6;text-shadow:0 1px 8px #000a}
+.today .row{display:flex;flex-wrap:wrap;gap:10px;margin-top:10px}
+</style>
+<main id="home">
+  <section id="hero">
+    <header><h1>Snug</h1><claude-share></claude-share>
+      <button class="sq" id="homeMenu" aria-label="Settings"><svg class="i" viewBox="0 0 24 24"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.6"/><circle cx="8" cy="17" r="2.6"/></svg></button></header>
+    <div class="today"><p id="dayLine">Today’s puzzle</p><h2 id="dayTitle">&nbsp;</h2><p id="dayBy">&nbsp;</p>
+      <div class="row"><button class="go" id="dayGo">Play</button><button class="alt" id="dayMore">Choose pieces</button></div></div>
+  </section>
+
+  <style>
+  .band{padding:26px max(18px,4vw) 6px;max-width:1280px;margin:0 auto}
+  .band h2{font-size:27px;margin-bottom:12px}
+  #going{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;margin:0 calc(-1*max(18px,4vw));padding:2px max(18px,4vw) 12px;scrollbar-width:none}
+  .card{position:relative;flex:0 0 min(270px,72vw);scroll-snap-align:center;display:grid;grid-template-columns:84px minmax(0,1fr);gap:12px;align-items:center;background:var(--panel);border-radius:16px;padding:10px;text-align:left}
+  .card>button:first-child{display:contents}
+  .card img{width:84px;height:84px;object-fit:cover;border-radius:9px;box-shadow:0 3px 8px #0007}
+  .card b{display:block;line-height:1.2;font-weight:700;text-align:left;padding-right:26px}
+  .card span{display:block;color:var(--soft);font-weight:500;font-size:15px;text-align:left}
+  .bar{height:7px;border-radius:9px;background:#0005;overflow:hidden;margin-top:7px}.bar i{display:block;height:100%;background:var(--gold);border-radius:9px}
+  .card .rm{position:absolute;right:0;top:0;width:44px;height:44px;display:grid;place-items:center;color:var(--soft);font-size:14px}
+  .card .rm.sure{width:auto;height:36px;margin:8px;padding:0 12px;border-radius:10px;background:var(--coral);color:#2a0d08}
+  .card .rm svg{width:17px;height:17px}
+  </style>
+  <section class="band" id="goingBand" hidden><h2>Keep going</h2><div id="going"></div></section>
+
+  <style>
+  .bd{border-radius:18px;overflow:hidden;text-align:left;box-shadow:0 10px 22px #0008;background:var(--panel);display:flex;flex-direction:column}
+  .bd img{width:100%;aspect-ratio:.88;object-fit:cover;display:block}
+  .bd>span{padding:12px 14px 14px}.bd b{display:block;font:400 20px/1.1 "Lilita One",sans-serif}.bd span span{display:block;color:var(--soft);font-weight:500;font-size:14.5px;margin-top:4px;line-height:1.3}.bd em{font-style:normal;color:var(--gold)}
+  </style>
+  <section class="band shelf"><header><h2>Build in 3D</h2><span id="buildN"></span><button data-go="-1" aria-label="Back"><svg class="i" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><button data-go="1" aria-label="More"><svg class="i" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button></header><div class="rail" id="builds"></div></section>
+
+  <style>
+  #next{display:grid;grid-template-columns:auto minmax(0,1fr);gap:18px;align-items:center;background:var(--panel);border-radius:20px;padding:16px}
+  #next canvas{display:block;border-radius:3px;box-shadow:0 0 0 6px #4d2c1c,0 0 0 7px #a9774f,0 12px 22px #0009;margin:7px;max-width:44vw}
+  #next h2{margin:0 0 6px}#next p{color:var(--soft);line-height:1.4}#next p b{color:var(--gold);font-weight:700}
+  #next .row{display:flex;flex-wrap:wrap;gap:9px;margin-top:12px}#next .row button{min-height:46px;padding:0 16px;font-size:15px}
+  @media(min-width:720px){#next{grid-template-columns:auto minmax(0,1fr);gap:34px;padding:26px 30px}#next h2{font-size:34px}}
+  </style>
+  <section class="band" id="nextBand"><div id="next"><canvas id="nextC"></canvas><div><h2 id="nextT"></h2><p id="nextP"></p><div class="row"><button class="go" id="nextGo" hidden>Play it</button><button class="alt" id="nextPick">Choose another</button></div></div></div></section>
+
+  <style>
+  #own.lock{background:var(--panel);color:var(--cream)}#own.lock svg{opacity:.35;filter:grayscale(1)}
+  #own{display:grid;grid-template-columns:minmax(0,1fr) 128px;align-items:center;gap:8px;width:100%;background:var(--coral);color:#2a0d08;border-radius:20px;padding:18px 0 18px 20px;text-align:left;overflow:hidden;min-height:128px;position:relative}
+  #own h2{margin:0 0 5px;font-size:27px}#own p{font-weight:500;line-height:1.35}
+  #own svg{width:150px;height:150px;margin:-20px 0 -26px}
+  #own.over{outline:4px dashed var(--cream);outline-offset:-8px}
+  </style>
+  <section class="band"><button id="own"><span><h2>Use your own photo</h2><p id="ownP">Pick any picture and cut it into pieces.</p></span>
+    <svg viewBox="0 0 150 150" aria-hidden="true"><g transform="rotate(-9 75 75)"><path d="M12 24h96v30c-7-9-22-6-22 7s15 16 22 7v34H78c9 7 6 22-7 22s-16-15-7-22H12z" fill="#7d2412" transform="translate(5 7)"/><path d="M12 24h96v30c-7-9-22-6-22 7s15 16 22 7v34H78c9 7 6 22-7 22s-16-15-7-22H12z" fill="#fdeee0"/><clipPath id="cp"><path d="M20 32h80v18c-12-5-23 2-23 12s11 17 23 12v20H20z"/></clipPath><g clip-path="url(#cp)"><path fill="#8fd0e8" d="M20 32h80v62H20z"/><circle cx="42" cy="50" r="9" fill="#ffc862"/><path fill="#4d8c7b" d="M14 94l28-32 18 18 14-14 30 30z"/><path fill="#2f5f5b" d="M14 98l16-16 22 14z"/></g></g></svg></button>
+    <input type="file" id="file" accept="image/*" hidden></section>
+
+  <style>
+  .shelf header{display:flex;align-items:baseline;gap:12px;margin-bottom:12px}.shelf header h2{margin:0}.shelf header span{color:var(--soft);font-weight:500;font-size:15px;flex:1}.shelf header b{color:var(--gold)}
+  .shelf header button{display:none;width:44px;height:44px;border-radius:50%;background:var(--panel);place-items:center;align-self:center}.shelf header button svg{width:20px;height:20px}
+  .rail{display:flex;gap:18px;overflow-x:auto;align-items:flex-start;margin:0 calc(-1*max(18px,4vw));padding:4px max(18px,4vw) 14px;scroll-padding:0 max(18px,4vw);scroll-snap-type:x proximity;scrollbar-width:none}.rail::-webkit-scrollbar{display:none}.rail>*{scroll-snap-align:start}
+  .rail .pic{flex:none;grid-template-columns:minmax(118px,min-content)}.rail .pic img{height:min(150px,40vw);max-width:none}
+  #builds{align-items:stretch}.rail .bd{flex:none;width:clamp(150px,42vw,196px)}
+  @media(min-width:900px){.rail .pic img{height:190px}.rail{gap:24px}}
+  @media(min-width:720px) and (hover:hover){.shelf.more header button{display:grid}}
+  .sd{display:flex;justify-content:space-between;gap:12px;align-items:center;background:#ffc86222;border-radius:12px;padding:10px 14px;margin-bottom:12px}.sd b{color:var(--gold)}
+  .pic{display:grid;gap:9px;text-align:left;justify-items:start;position:relative}
+  .pic .fr{position:relative;padding:7px;background:#6b4028 url(tex/walnut.jpg) center/420px;border-radius:3px;box-shadow:0 1px 0 #c08a5d inset,0 10px 18px #0008,0 2px 4px #0007;max-width:100%}
+  .pic img{display:block;max-width:100%;max-height:200px;width:auto;height:auto;box-shadow:0 0 0 1px #0006}
+  .pic b{line-height:1.2;font-weight:600;display:block}.pic span{color:var(--soft);font-weight:500;font-size:14px;display:block}
+  .pic .fr.classic{background:linear-gradient(135deg,#f6f8fb,#9aa3b0 45%,#e9edf2 60%,#8c95a3);box-shadow:0 1px 0 #fff inset,0 10px 18px #0008,0 2px 4px #0007}
+  .pic .fr.expert{background:linear-gradient(135deg,#ffeeb5,#d9a13b 45%,#ffe39a 60%,#a97420);box-shadow:0 1px 0 #fff9 inset,0 10px 18px #0008,0 2px 4px #0007}
+  .pic .best{color:var(--gold)}
+  .pic.locked img{filter:brightness(.5) saturate(.6)}.pic.locked .lk{position:absolute;inset:0;display:grid;place-items:center}.pic.locked .lk span{display:flex;align-items:center;gap:6px;background:#1c0c15e0;color:var(--cream);border-radius:20px;padding:6px 13px;font-weight:700;font-size:15px}
+  .pic.locked.want .lk span{background:var(--gold);color:var(--ink)}.lk svg{width:15px;height:15px;stroke-width:2.6}
+  footer{padding:34px max(18px,4vw) 40px;color:var(--soft);font-size:15px;max-width:1280px;margin:0 auto}
+  footer a{color:inherit}
+  </style>
+  <div id="sets"></div>
+  <style>
+  #sec{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr));background:#170a12;border-radius:20px;box-shadow:inset 0 0 0 1.5px #ffc86244}
+  .se{display:grid;grid-template-columns:auto minmax(0,1fr);gap:18px;align-items:center;padding:16px}
+  .se canvas,.se img{display:block;border-radius:3px;box-shadow:0 0 0 5px #d9a13b,0 0 0 6px #7a5316,0 10px 24px #000;margin:6px}.se img{width:104px;height:118px;object-fit:cover}.se img.q{background:radial-gradient(circle at 50% 42%,#3a2208,#170a12 70%)}
+  .se h2{margin:0 0 6px;color:var(--gold);font-size:22px}.se p{color:var(--soft);line-height:1.4;font-size:15px}.se p b{color:var(--cream)}.se .go{margin-top:12px;min-height:46px;padding:0 18px;font-size:15px}
+  @media(min-width:720px){.se{gap:26px;padding:24px}.se h2{font-size:28px}.se img{width:180px;height:180px}}
+  </style>
+  <section class="band"><h2>Secrets</h2><div id="sec"><div class="se"><canvas id="secC"></canvas><div><h2>The secret picture</h2><p id="secP"></p><button class="go" id="secGo">Open it</button></div></div><div class="se"><img id="sec3I" alt=""><div><h2>The secret build</h2><p id="sec3P"></p><button class="go" id="sec3Go">Open it</button></div></div></div></section>
+  <footer>Every painting here is in the public domain, from museum open collections and Wikimedia Commons.</footer>
+</main>
+
+<style>
+#game{position:absolute;inset:0;overflow:hidden;background:#3a2033;touch-action:none}
+#stage{position:absolute;inset:0;touch-action:none}#stage canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
+.hud{position:absolute;z-index:5;transition:opacity .18s,transform .35s}
+.rb{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;flex:none;background:#1c0c15b8}
+.rb svg{width:22px;height:22px}
+#back{left:8px;top:6px}#more{right:8px;top:6px}
+#goal{left:60px;right:60px;top:6px;height:44px;margin:0 auto;max-width:330px;border-radius:22px;background:#1c0c15b8;display:grid;align-content:center;gap:5px;padding:0 18px;text-align:center;font-weight:600;font-size:15px;line-height:1.1;overflow:hidden;white-space:nowrap}
+#goal span{overflow:hidden;text-overflow:ellipsis}#goal b{color:var(--gold);font-weight:700}
+#goal .bar{height:4px;margin:0;background:#fdeee02e}#goal .bar i{transition:width .5s}
+#tools{left:8px;bottom:8px;display:flex;background:#1c0c15b8;border-radius:24px;padding:2px}
+#tools .rb{background:none;position:relative}#tools .rb[aria-pressed=true]{background:var(--gold);color:var(--ink)}
+#hintN{position:absolute;right:2px;top:2px;min-width:17px;height:17px;border-radius:9px;background:var(--gold);color:var(--ink);font:700 12px/17px Figtree,sans-serif;padding:0 4px;text-align:center}
+.busy:not(.wide) .hud:not(#tabs){opacity:0;pointer-events:none}
+#tabs{top:52px;bottom:0;right:0;width:46px;display:flex;flex-direction:column;justify-content:center;gap:5px;padding:6px 0;z-index:6;pointer-events:none}
+#tabs>*{pointer-events:auto}
+.tab{position:relative;flex:0 1 66px;min-height:36px;border-radius:9px 0 0 9px;background:#c69660 url(tex/maple.jpg) center/300px;color:#3a1d10;box-shadow:inset 1.5px 1.5px 0 #fff6,inset 0 -2px 0 #0003,-3px 4px 10px #0007;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;transition:transform .18s,opacity .2s;transform-origin:right center}
+.tab .kn{width:20px;height:20px;border-radius:50%;background:radial-gradient(circle at 35% 28%,#fffc,#fff0 42%),radial-gradient(circle at 60% 70%,#0000 40%,#0005),var(--c,#e2ab4b);box-shadow:0 0 0 1.5px #3a1d1055,0 3px 4px #0006}
+.tab .ct{font-weight:700;font-size:15px;line-height:1;font-variant-numeric:tabular-nums}
+.tab.zero{background:none;box-shadow:inset 0 0 0 1.5px #fdeee02b;opacity:.55}.tab.zero>*{display:none}
+.busy .tab.zero,.picking .tab.zero{opacity:1;box-shadow:inset 0 0 0 2px #fdeee07a}
+.tab.open{transform:translateX(-4px)}.tab.open .kn{box-shadow:0 0 0 3px #ff7352,0 3px 4px #0006}
+.tab.hot,#allTab.hot{transform:translateX(-12px) scale(1.12);filter:brightness(1.15)}
+.tab.bump{animation:bp .3s}@keyframes bp{40%{transform:translateX(-9px)}}
+#allTab{flex:none;height:46px;border-radius:13px 0 0 13px;background:var(--gold);color:var(--ink);display:grid;place-items:center;box-shadow:-3px 4px 10px #0007;margin-bottom:3px;transition:transform .18s;transform-origin:right center}#allTab svg{width:22px;height:22px}
+#allTab.open{background:var(--coral)}
+.left #tabs{right:auto;left:0}.left .tab,.left #allTab{border-radius:0 9px 9px 0;transform-origin:left center}.left .tab.open{transform:translateX(4px)}.left .tab.hot,.left #allTab.hot{transform:translateX(12px) scale(1.12)}
+.left #tools{left:auto;right:8px}
+#tray{position:absolute;z-index:3;overflow:hidden;pointer-events:none}
+#tray .rim{position:absolute;inset:0;box-shadow:inset 0 0 26px #3a1d1088,inset 14px 0 16px -8px #0007}
+#tray .rim::before{content:"";position:absolute;inset:0 auto 0 0;width:7px;background:#4d2c1c url(tex/walnut.jpg) 0 0/600px;box-shadow:3px 0 8px #0008,inset 1px 0 0 #d79a6a66}
+.left #tray .rim::before{inset:0 0 0 auto}
+#trayTop{position:absolute;inset:0 0 auto 7px;height:46px;display:flex;align-items:center;padding:0 0 0 9px;background:linear-gradient(#e7d5c4f2 62%,#e7d5c400);color:#3a1d2e;pointer-events:auto}
+#trayTop input{font:700 17px Figtree,sans-serif;color:inherit;background:none;border:0;width:100%;height:32px;padding:0;border-radius:0;user-select:text;-webkit-user-select:text}
+#trayTop button{width:38px;height:44px;display:grid;place-items:center;flex:none}#trayTop svg,#secs svg{width:20px;height:20px}
+#secs h3{position:absolute;left:18px;right:8px;font:700 16px/34px Figtree,sans-serif;color:#3a1d2e;display:flex;gap:8px;white-space:nowrap;align-items:center}#secs h3 i{font-style:normal;font-weight:500;opacity:.75}
+#secs h3::after{content:"";flex:1;height:2px;background:#3a1d2e2e;border-radius:2px;order:1}
+#secs button{order:2;pointer-events:auto;height:34px;padding:0 10px;border-radius:10px;display:flex;gap:6px;align-items:center;font-size:14px;color:#3a1d2e;background:#3a1d2e14}
+#trayBot{position:absolute;inset:auto 0 0 7px;display:flex;gap:7px;align-items:center;padding:16px 10px 10px;background:linear-gradient(#e7d5c400,#e7d5c4 34%);pointer-events:auto;overflow-x:auto;scrollbar-width:none;color:#3a1d2e;font-weight:600}
+#trayBot.wrap{flex-wrap:wrap;overflow:visible;background:#e7d5c4;box-shadow:0 -6px 20px #0005;padding-top:12px}#trayBot.wrap b{flex:1 1 100%}
+#trayBot button{flex:none;min-height:42px;padding:0 13px;border-radius:12px;background:#3a1d2e;color:var(--cream);font-size:15px;display:flex;align-items:center;gap:8px}#trayBot button u{width:16px;height:16px;border-radius:50%;box-shadow:0 0 0 1.5px #fff8}
+#trayBot button.pri{background:var(--coral);color:#2a0d08}#trayBot button.no{background:none;color:#3a1d2e;box-shadow:inset 0 0 0 1.5px #3a1d2e55}#trayBot b{flex:none;font-weight:700}
+#unfocus{left:50%;translate:-50% 0;bottom:66px;height:44px;border-radius:22px;background:var(--cream);color:var(--ink);padding:0 16px 0 10px;display:flex;align-items:center;gap:6px;white-space:nowrap;font-size:15px;box-shadow:0 5px 16px #0007;max-width:calc(100% - 130px)}#unfocus span{overflow:hidden;text-overflow:ellipsis}#unfocus svg{width:20px;height:20px;flex:none}.land #unfocus{left:64px;translate:none;bottom:10px}.wide #unfocus{left:16px;translate:none;bottom:18px}#game:not(.wide):not(.land) #unfocus{left:8px;translate:none}.fin #unfocus,#unfocus.off{display:none}
+.solid #say{bottom:118px}.solid.land #say{bottom:66px}.solid.wide #say{bottom:18px}
+#say{position:absolute;z-index:7;left:12px;right:58px;bottom:64px;display:flex;justify-content:center;pointer-events:none}
+#say p{background:var(--cream);color:var(--ink);font-weight:600;border-radius:13px;padding:9px 14px;box-shadow:0 6px 20px #0008;opacity:0;transform:translateY(8px);transition:.25s;line-height:1.3;max-width:330px;text-wrap:balance;text-align:center}#say p.on{opacity:1;transform:none}
+.left #say{left:58px;right:12px}
+#floats{position:absolute;inset:0;z-index:6;pointer-events:none;overflow:hidden}
+#floats i{position:absolute;font:400 24px/1 "Lilita One",sans-serif;color:#fff;text-shadow:0 1px 0 #2a1420,0 2px 8px #000a;transform:translate(-50%,-50%);animation:fl 1s cubic-bezier(.2,.8,.3,1) forwards}
+#floats i.hot{color:var(--gold);font-size:30px}@keyframes fl{0%{opacity:0;margin-top:6px;scale:.5}20%{opacity:1;scale:1.12}35%{scale:1}70%{opacity:1}100%{opacity:0;margin-top:-58px}}
+#banner{position:absolute;z-index:7;left:0;right:0;top:17%;text-align:center;pointer-events:none;padding:0 56px 0 10px}
+#banner div{display:inline-block;animation:bn 2.1s cubic-bezier(.2,.9,.3,1) forwards;background:radial-gradient(closest-side,#1c0c15e6,#1c0c15a8 60%,#1c0c1500);padding:22px 36px}
+#banner h2{font-size:clamp(27px,7vw,44px);text-shadow:0 3px 18px #000c}#banner p{font-weight:700;color:var(--gold);font-size:18px;margin-top:3px;text-shadow:0 1px 8px #000}
+@keyframes bn{0%{opacity:0;transform:scale(.7)}12%{opacity:1;transform:scale(1.05)}20%{transform:none}80%{opacity:1}100%{opacity:0;transform:translateY(-14px)}}
+#look{position:absolute;z-index:8;left:8px;bottom:60px;width:min(300px,calc(100vw - 70px));background:#2a1420f2;border-radius:20px;padding:14px 16px 12px;display:grid;gap:4px;box-shadow:0 10px 30px #0009}.left #look{left:auto;right:8px}
+#look .tog{border:0;min-height:44px}#look .alt{min-height:46px}
+#peek{position:absolute;inset:0;z-index:18;background:#1c0c15e0;display:grid;place-items:center;padding:16px}#peek img{max-width:100%;max-height:100%;min-height:0;box-shadow:0 14px 50px #000c;border-radius:4px;object-fit:contain}
+.fin #tabs{transform:translateX(130%)}.fin.left #tabs{transform:translateX(-130%)}.fin #tools{transform:translateY(170%)}.fin #goal,.fin #more{opacity:0;pointer-events:none}
+#win{position:absolute;z-index:9;left:8px;right:8px;bottom:8px;background:#1c0c15ec;border-radius:22px;padding:14px 16px 16px;display:grid;gap:10px;animation:up .5s cubic-bezier(.2,.9,.3,1.1);max-height:calc(100% - 16px);overflow-y:auto}@keyframes up{from{transform:translateY(60px);opacity:0}}
+#win .hd{display:flex;align-items:baseline;justify-content:space-between;gap:10px}#win h2{font-size:28px}#win .pts{font:400 30px/1 "Lilita One",sans-serif;color:var(--gold);white-space:nowrap}
+#win .sm{color:var(--soft);font-size:14.5px;line-height:1.35}#win .sm b{color:var(--gold);font-weight:700}
+#win .un{display:grid;grid-template-columns:auto minmax(0,1fr);gap:14px;align-items:center}#win .un canvas{display:block;border-radius:2px;box-shadow:0 0 0 4px #4d2c1c,0 0 0 5px #a9774f;margin:5px}#win .un b{display:block;line-height:1.2}
+#win .sf{display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px;align-items:center;text-align:left;background:#170a12;border-radius:14px;padding:3px 12px 3px 6px;box-shadow:inset 0 0 0 1.5px #ffc86266}#win .sf b{display:block;color:var(--gold)}#win .sf .sm{display:block;font-weight:500}
+.sec #eye,.sec #hint{display:none}
+#win .row{display:flex;gap:9px}#win .row>*{flex:1;padding:0 8px;min-height:48px;font-size:16px}
+/* phone on its side: controls move to the edges, the table gets the full height */
+.land #back{top:6px}.land #more{right:auto;left:8px;top:56px}.land #goal{height:32px;top:4px;max-width:270px;font-size:14px;gap:3px}
+.land #tools{flex-direction:column;bottom:6px}.land #tabs{top:0}.land .tab{min-height:30px}.land .tab .kn{width:15px;height:15px}.land #allTab{height:40px}.land #say{bottom:10px}.land #look{left:60px;bottom:8px}
+.land.left #back,.land.left #more{left:auto;right:8px}.land.left #look{left:auto;right:60px}
+.land #win{left:auto;right:8px;top:8px;bottom:8px;width:292px;animation:none;align-content:center}.land #banner{top:8%}
+/* computer: a docked cabinet beside a full-height table */
+.wide #back{left:16px;top:14px}.wide #more{right:auto;left:68px;top:14px}.wide #goal{top:14px;height:46px;font-size:16px}
+.wide #tools{left:120px;top:12px;bottom:auto}.wide #look{left:120px;top:68px;bottom:auto}.wide.fin #tools{transform:translateY(-170%)}.wide #tabs{top:0;width:60px;gap:8px}.wide .tab{flex-basis:84px}.wide .tab .kn{width:24px;height:24px}.wide .tab .ct{font-size:17px}.wide #allTab{height:58px}.wide #say{bottom:22px}
+.wide #win{left:auto;right:28px;bottom:auto;top:50%;translate:0 -50%;width:340px;animation:none;padding:20px}.wide #win .row{flex-direction:column}
+.wide.left #back{left:auto;right:16px}.wide.left #more{left:auto;right:68px}.wide.left #tools,.wide.left #look{left:auto;right:120px}
+</style>
+<section id="game" hidden>
+  <div id="stage"></div>
+  <button class="rb hud" id="back" aria-label="Back to all puzzles"><svg class="i" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+  <button class="hud" id="goal" aria-label="Show where the next goal is"><span></span><div class="bar"><i id="barI"></i></div></button>
+  <button class="rb hud" id="more" aria-label="Puzzles and table"><svg class="i" viewBox="0 0 24 24"><path d="M5 7h14M5 12h14M5 17h14"/></svg></button>
+  <div id="tray" hidden><div class="rim"></div><div id="secs"></div>
+    <div id="trayTop"><input id="dname" aria-label="Drawer name" maxlength="16" autocomplete="off"><button id="fillB" aria-label="Choose what goes in this drawer"><svg class="i" viewBox="0 0 24 24"><path d="M4 6h16l-6.200 7v5l-3.600 1.800V13z"/></svg></button><button id="shut" aria-label="Close drawer"><svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+    <div id="trayBot"></div></div>
+  <div class="hud" id="tabs"></div>
+  <button class="hud" id="unfocus" hidden><svg class="i" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg><span></span></button>
+  <div class="hud" id="tools"><button class="rb" id="eye" aria-label="Picture underneath" aria-pressed="false"><svg class="i" viewBox="0 0 24 24"><path d="M2.500 12S6 5.500 12 5.500 21.500 12 21.500 12 18 18.500 12 18.500 2.500 12 2.500 12z"/><circle cx="12" cy="12" r="2.800"/></svg></button>
+    <button class="rb" id="hint" aria-label="Hint"><svg class="i" viewBox="0 0 24 24"><path d="M9 18h6M10 21h4M8.500 15c-1.500-1.200-2.500-2.900-2.500-5a6 6 0 0112 0c0 2.100-1 3.800-2.500 5z"/></svg><span id="hintN"></span></button>
+    <button class="rb" id="undo" aria-label="Undo" disabled><svg class="i" viewBox="0 0 24 24"><path d="M8 4L3.500 8.500 8 13M4 8.500h10a5.500 5.500 0 010 11H9"/></svg></button></div>
+  <div id="look" hidden><label class="lab" for="under"><span>Picture underneath</span></label><input type="range" id="under" min="0" max="100" step="1">
+    <button class="tog" id="glowT" aria-pressed="false">Glow when a piece fits<i></i></button><button class="alt" id="whole">Show the whole picture</button></div>
+  <div id="floats"></div><div id="banner" aria-live="polite"></div>
+  <div id="say" aria-live="polite"><p></p></div>
+  <button id="peek" hidden aria-label="Close picture"><img alt=""></button>
+  <div id="win" hidden></div>
+</section>
+
+<style>
+.sheet{position:absolute;inset:0;z-index:20;background:#140810b3;display:flex;align-items:flex-end;justify-content:center}
+.sheet>div{background:var(--panel);width:100%;max-width:560px;max-height:94%;overflow-y:auto;border-radius:24px 24px 0 0;padding:16px 18px 20px;display:grid;gap:14px;animation:sh .32s cubic-bezier(.2,.8,.3,1);position:relative}@keyframes sh{from{transform:translateY(60px);opacity:.2}}
+.sheet h2{font-size:27px;padding-right:46px;text-wrap:balance}
+.sheet .x{position:absolute;right:8px;top:8px;z-index:2}
+#pv{display:block;margin:0 auto;border-radius:4px;box-shadow:0 8px 22px #0009;touch-action:none;max-width:100%}
+.lab{display:flex;justify-content:space-between;align-items:baseline;font-weight:600}.lab b{font:400 26px/1 "Lilita One",sans-serif;color:var(--gold)}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:44px;background:none;margin:0;touch-action:pan-y}
+input[type=range]::-webkit-slider-runnable-track{height:10px;border-radius:9px;background:#0006}
+input[type=range]::-moz-range-track{height:10px;border-radius:9px;background:#0006}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:32px;height:32px;margin-top:-11px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff3c4,#e2ab4b 45%,#8a5a1c);box-shadow:0 3px 8px #0008}
+input[type=range]::-moz-range-thumb{width:32px;height:32px;border:0;border-radius:50%;background:#e2ab4b}
+.seg{display:flex;background:#0004;border-radius:14px;padding:4px;gap:4px}.seg button{flex:1;min-height:44px;border-radius:11px;font-size:15px}.seg button[aria-pressed=true]{background:var(--cream);color:var(--ink)}
+.note{color:var(--soft);font-size:15px;line-height:1.4;min-height:42px}
+.sw2{display:flex;gap:12px}.sw2 button{width:46px;height:46px;border-radius:50%;border:3px solid #fdeee033}.sw2 button[aria-pressed=true]{border-color:var(--cream);box-shadow:0 0 0 3px var(--coral)}
+.tog{display:flex;align-items:center;justify-content:space-between;min-height:48px;width:100%;text-align:left;border-top:1px solid var(--line)}
+.tog i{width:52px;height:31px;border-radius:20px;background:#0006;position:relative;transition:.2s}.tog i::after{content:"";position:absolute;left:3px;top:3px;width:25px;height:25px;border-radius:50%;background:var(--cream);transition:.2s}.tog[aria-pressed=true] i{background:var(--coral)}.tog[aria-pressed=true] i::after{left:24px}
+@media(min-width:720px){.sheet{align-items:center}.sheet>div{border-radius:24px}}
+#load{position:absolute;inset:0;z-index:30;background:var(--wall);display:grid;place-content:center;gap:14px;text-align:center;justify-items:center;transition:opacity .4s}#load.off{opacity:0;pointer-events:none}#load .bar{width:220px;margin:0}
+#load p{font-weight:600}
+</style>
+<div class="sheet" id="setup" hidden><div role="dialog" aria-label="Set up the puzzle"><button class="sq x" data-x aria-label="Close"><svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button><div><h2 id="sTitle"></h2><p id="sBy" style="color:var(--soft)"></p></div>
+  <canvas id="pv"></canvas>
+  <div id="crop" hidden><div class="seg" id="shape"></div><label class="lab" for="zoom" style="margin-top:8px"><span>Zoom</span></label><input type="range" id="zoom" min="1" max="4" step=".01" value="1"></div>
+  <div><label class="lab" for="num"><span>Pieces</span><b id="numV"></b></label><input type="range" id="num" min="0" max="8" step="1"><p id="pay"></p></div>
+  <div><div class="seg" id="lev"></div><p class="note" id="levT" style="margin-top:9px"></p></div>
+  <button class="go" id="start">Start puzzle</button><button class="alt" id="seeDone" hidden>Look at the finished picture</button></div></div>
+<style>
+#jump{display:flex;align-items:flex-start;gap:10px;overflow-x:auto;scrollbar-width:none;margin:0 -18px;padding:3px 18px}#jump button{flex:none;width:96px;text-align:left;font-size:14px;line-height:1.25}#jump img{width:96px;height:78px;object-fit:cover;border-radius:10px;display:block;margin-bottom:5px}#jump .now img{box-shadow:0 0 0 3px var(--gold)}#jump span{display:block;color:var(--soft);font-weight:500}
+#jump .new{height:78px;border-radius:10px;border:2px dashed #fdeee055;display:grid;place-items:center;text-align:center}
+#pay{color:var(--soft);font-size:15px;margin-top:-4px}#pay b{color:var(--gold)}
+</style>
+<div class="sheet" id="prefs" hidden><div role="dialog" aria-label="Settings"><button class="sq x" data-x aria-label="Close"><svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button><h2 id="prefH">Your table</h2><div id="jumpW"><div id="jump"></div><p class="note" id="savedL" style="min-height:0;margin-top:10px"></p></div>
+  <div><p class="lab" style="margin-bottom:9px">Mat</p><div class="sw2" id="mats"></div></div>
+  <div id="inGame" style="display:grid;gap:9px;grid-template-columns:1fr 1fr"><button class="alt" id="tidy">Put loose pieces away</button><button class="alt" id="refit">Fit to screen</button></div>
+  <div><button class="tog" id="pSound" aria-pressed="true">Sound<i></i></button><button class="tog" id="pLeft" aria-pressed="false">Drawers on the left<i></i></button><button class="tog" id="pOpen" aria-pressed="false">Reopen the drawer after each piece<i></i></button></div></div></div>
+<div id="load"><h1 style="font-size:52px">Snug</h1><p id="loadT">Setting the table</p><div class="bar"><i id="loadB" style="width:8%"></i></div></div>
+
+<script type="module" src="js/main.js"></script>
+<script>
+addEventListener('error',e=>{if(e.target!==window&&e.target.tagName!=='SCRIPT')return;const t=document.getElementById('loadT');if(t&&!window.snugReady)t.textContent='The game could not start here. Check your connection, then reload.'},true);
+</script>
+</body>
+</html>
