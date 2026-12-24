@@ -26,5 +26,21 @@
 {
 "id": "streets",
 "name": "City streets"
+},
+{
+"id": "bruegel",
+"name": "Bruegel’s world"
+},
+{
+"id": "klimt",
+"name": "Klimt"
+},
+{
+"id": "animals",
+"name": "Animals"
+},
+{
+"id": "places",
+"name": "Famous places"
 }
 ]

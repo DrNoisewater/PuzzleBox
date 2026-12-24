@@ -189,7 +189,7 @@ function askFill(k) { filling = filling?.k === k ? null : { k, rules: game.rules
 const localDay = () => { const d = new Date(); return Math.floor(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 864e5); };
 const nearly = g => { const n = g.cols * g.rows, left = n - (g.placed || 0); return !g.placed ? n + ' pieces, ' + LEVELS[g.level].name : left <= n * .25 ? 'Only ' + left + ' left' : g.placed + ' of ' + n + ' placed'; };
 function home() {
-  const n = localDay(); day = n < 20812 ? PICS[(n * 11 + 18) % 32] : PICS[(n * 11 + 5) % PICS.length]; const id = 'day' + n, s = store.games[id]; settle();
+  const n = localDay(); day = n < 20812 ? PICS[(n * 11 + 18) % 32] : PICS[(n * 11 + 5) % PICS.length]; const id = 'day' + n, s = store.games[id]; if (s?.pic.kind === 'art') day = PICS.find(p => p.id === s.pic.id) || day; settle();     // new paintings change the pick; one already started stays
   $('dayLine').textContent = 'Today’s puzzle, ' + new Date().toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' });
   $('dayTitle').textContent = day.title; $('dayBy').textContent = day.artist + ', ' + day.year;
   $('dayGo').textContent = s?.done ? 'See it finished' : s?.placed ? 'Keep going' : 'Play'; $('dayMore').hidden = !!s && !s.done; $('dayMore').textContent = s?.done ? 'Play again' : 'Choose pieces';

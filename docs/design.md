@@ -53,9 +53,9 @@ Points do one job: they uncover your next picture. You choose a locked painting,
 - **Nothing to farm.** Playing a picture again at a size and level you’ve already finished pays 1 point a piece and no bonuses. Going bigger or harder pays in full.
 - **You can change your mind.** Points move with you if you pick a different picture.
 
-Uncovering a picture takes 200, 300 or 450 points. All 42 locked ones together take 13,300.
+Uncovering a picture takes 200, 300 or 450 points. All 54 locked ones together take 17,100.
 
-The 60 paintings sit in seven sets: Van Gogh (12), Japan (14), Monet (8), Old masters (6), Out in the sun (8), Flowers and fruit (7) and City streets (5). Finishing a whole set adds 150 points.
+The 76 paintings sit in eleven sets: Van Gogh (12), Japan (14), Monet (8), Old masters (6), Out in the sun (8), Flowers and fruit (7), City streets (5), Bruegel’s world (4), Klimt (4), Animals (4) and Famous places (4). New paintings come as new sets, so a set that’s already finished stays finished. Finishing a whole set adds 150 points.
 
 *(Diagram in the live doc: worked out from the points rules in the game · 9 sizes, Medium)*
 
@@ -114,7 +114,7 @@ You can always play something you like, at any size and any level. Only pictures
 
 |   | Open from the start | Unlocks |
 | --- | --- | --- |
-| Pictures | 18 paintings, plus today’s puzzle | 42 paintings, in any order you choose |
+| Pictures | 22 paintings, plus today’s puzzle | 54 paintings, in any order you choose |
 | Buildings | All fifteen, at every size |   |
 | Your own photos |   | After your first finished puzzle, even a 12-piece one |
 | Piece counts, 12 to 500 | All of them |   |
@@ -200,7 +200,7 @@ Buildings come first, and fifteen are in the game. The Moon is out. It’s nearl
 | Kind | How it plays | Why it’s good | Work |
 | --- | --- | --- | --- |
 | Buildings and monuments | Slide curved pieces onto a plain white model. Drag to turn it, and tap a tower to bring it up close | You can walk around what you made, and night falls and the windows light up when it’s done | Playable now. Each new one is designed by hand |
-| Layered scene | A painting cut into three or four sheets of depth. Finish the back sheet, then the next slides in front | Uses the depth we already have for all 60 paintings | Medium |
+| Layered scene | A painting cut into three or four sheets of depth. Finish the back sheet, then the next slides in front | Uses the depth we already have for all 76 paintings | Medium |
 | Globe | Click curved pieces onto a ball. Use an old illustrated map, so every piece has something on it | Uses the same curved pieces as the towers | Small |
 
 The hard part is seeing the spot you need, so the buildings leave room for your hands. Every piece has to go in with the whole building on screen. Bringing one part up close is a convenience, never the only way.
@@ -291,9 +291,9 @@ The checks also protect saved games. They stop a release that would move a secre
 
 ## Build order
 
-Sixty paintings, fifteen buildings and both of their secrets are in the game now. The next step is playing them and tuning the feel.
+Seventy-six paintings, fifteen buildings and both of their secrets are in the game now. The next step is playing them and tuning the feel.
 
-1. **In the game now.** Points, named parts, uncovering pictures, earned hints, drawer rules, switching puzzles, three screen layouts, 60 paintings in sets, fifteen buildings, the secret picture and the secret build.
+1. **In the game now.** Points, named parts, uncovering pictures, earned hints, drawer rules, switching puzzles, three screen layouts, 76 paintings in sets, fifteen buildings, the secret picture and the secret build.
 1. **Next: tune by playing.** Finish two paintings and a building at different sizes, note where it drags, then adjust points and the size of the parts.
 1. **Then the Puzzle Box front page.** With two kinds of puzzle in the game, it has a job to do.
 1. **After that,** ring puzzles, then the first three puzzle boxes.
@@ -306,7 +306,7 @@ The number to watch is how many started puzzles get finished. If the middle stil
 The game already works the way each suggestion describes, except the last two, which aren’t built.
 
 - [ ] **Photos:** open after the first finished puzzle, or later? Suggested: after the first.
-- [ ] **Locked paintings:** is 42 locked and 18 open the right split? Suggested: keep it for now.
+- [ ] **Locked paintings:** is 54 locked and 22 open the right split? Suggested: keep it for now.
 - [ ] **Replays:** should a repeat at the same size pay less? Suggested: yes.
 - [ ] **Next buildings:** which three? Suggested: the windmill, the gingerbread house and the haunted house.
 - [ ] **The name:** move to Puzzle Box now that there are two kinds of puzzle? Suggested: yes, together with the front page.
