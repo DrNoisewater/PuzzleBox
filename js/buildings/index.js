@@ -6,6 +6,7 @@ import pagoda from './pagoda.js';
 import castle from './castle.js';
 import clockTower from './clock-tower.js';
 import tajMahal from './taj-mahal.js';
+import colosseum from './colosseum.js';
 import secret3 from './secret3.js';
 
-export const MODELS = [lighthouse, stBasils, canalHouses, pagoda, castle, clockTower, tajMahal], ALL = [...MODELS, secret3];
+export const MODELS = [lighthouse, stBasils, canalHouses, pagoda, castle, clockTower, tajMahal, colosseum], ALL = [...MODELS, secret3];
