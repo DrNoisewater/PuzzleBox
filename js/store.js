@@ -31,11 +31,11 @@ export const store = {
   owns(id) { return !priceOf(id) || id in this.me.own; },
   list() { return Object.values(this.games).filter(g => !g.secret); },
   find3(g) { const L = feats3(g, this.list()).filter(k => !this.me.found3[k]); L.forEach(k => this.me.found3[k] = 1); return L; },
-  find(g) { if (g.pic.kind === 'build') return []; const d = this.list().filter(q => q.done && (q.day || q.id.startsWith('day'))).length, L = feats(g, d).filter(k => !this.me.found[k]); L.forEach(k => this.me.found[k] = 1); return L; },
+  find(g) { if (g.pic.kind === 'build' || g.pic.kind === 'box') return []; const d = this.list().filter(q => q.done && (q.day || q.id.startsWith('day'))).length, L = feats(g, d).filter(k => !this.me.found[k]); L.forEach(k => this.me.found[k] = 1); return L; },
   finished() { return this.list().filter(g => g.done).length + (this.me.gone || 0); },
   photoOpen() { return this.finished() >= PHOTO_AFTER || Object.values(this.games).some(g => g.pic.kind === 'photo'); },
   catchUp() {                                           // puzzles from before points: finished ones are paid, and started ones stay yours
-    for (const g of this.list()) { if (g.done) g.pic.kind === 'build' ? this.find3(g) : this.find(g); if (g.done && !g.tally) { g.pts = worth(g.cols, g.rows, g.level); g.tally = { Finish: g.pts }; } if (g.pic.kind === 'art' && !(g.pic.id in this.me.own) && (g.done || !g.day && !g.id.startsWith('day'))) this.me.own[g.pic.id] = 0; if (g.done) this.me.sizes[g.size ?? g.cols * g.rows] = 1; }
+    for (const g of this.list()) { if (g.pic.kind === 'box') continue; if (g.done) g.pic.kind === 'build' ? this.find3(g) : this.find(g); if (g.done && !g.tally) { g.pts = worth(g.cols, g.rows, g.level); g.tally = { Finish: g.pts }; } if (g.pic.kind === 'art' && !(g.pic.id in this.me.own) && (g.done || !g.day && !g.id.startsWith('day'))) this.me.own[g.pic.id] = 0; if (g.done) this.me.sizes[g.size ?? g.cols * g.rows] = 1; }
     ls.set('games', this.games); ls.set('me', this.me);
   },
   put(g) { this.games[g.id] = g; ls.set('games', this.games); if (g.pic.kind !== 'photo') push(g); },

@@ -155,7 +155,7 @@ export class SolidGame extends Game {
   }
   follow(dt) {
     const h = this.hold, px = this.v.c.ppu; h.raise += ((h.p.touch ? clamp(28 + px * .3, 34, 60) : 0) - h.raise) * (1 - Math.exp(-dt * 16)); const sx = h.p.x, sy = h.p.y - h.raise, hit = this.overTray(h.p.x, h.p.y) ? null : this.v.pick(sx, sy); h.hit = hit; let P, Q;
-    if (hit) { const { sf } = hit.part, f = sf.frame(hit.u, hit.v), s = sf.S(hit.u, hit.v), N = V3(...f.n), X = V3(...f.u); P = V3(...s).addScaledVector(N, HOVER - T).add(this.v.offOf(hit.i)); Q = new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(X, N.clone().cross(X), N)); } else { P = this.v.facing(sx, sy, 1.5); Q = this.v.cam.quaternion; }
+    if (hit) { const { sf } = hit.part, f = sf.face(hit.u, hit.v), s = sf.S(hit.u, hit.v), N = V3(...f.n), X = V3(...f.u); P = V3(...s).addScaledVector(N, HOVER - T).add(this.v.offOf(hit.i)); Q = new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(X, N.clone().cross(X), N)); } else { P = this.v.facing(sx, sy, 1.5); Q = this.v.cam.quaternion; }
     const k = 1 - Math.exp(-dt * 26), q = 1 - Math.exp(-dt * 14); h.pos.lerp(P, k); h.q.slerp(Q, q); h.sc += (1 - h.sc) * k;
   }
   fits(i, hit) {                                        // is this the right spot? generous: the nearest empty space counts

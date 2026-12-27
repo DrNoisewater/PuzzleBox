@@ -35,6 +35,7 @@ A building is one file in `js/buildings/`. It lists parts, and each part is an o
 | `turn` | Shifts the first cut, as a share of the way round. For a square tower with 4 columns use `.125`, so pieces center on the faces and not the corners |
 | `tip`, `size` | Where the topper lands when the part is done, and how big it is |
 | `lift(t, s)` | Raises the edge, for gables and upturned eaves |
+| `form(t, s, x, y, z)` | Returns a new `[x, y, z]`: sculpts freely, for figures (see `statue-of-liberty.js`). Go with `fine: 3` (denser mesh), `thin: .5` (thinner pieces, so tight folds don't collide) and `sharp: 2` (finer paint). Paint it on `CARVED` so the shading in the paint isn't raised a second time |
 
 On the building: `spread(g)` and `open` (parts stand apart, then slide together at the end), `order`, `decor()`, `topper(s)`, `night` (`snow`, `petals`, `magic` or `beam`), `sizes`, `level`.
 

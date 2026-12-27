@@ -22,6 +22,19 @@ export const sound = {
   part(big) { (big ? [0, 4, 7, 12] : [0, 7, 12]).forEach((n, i) => bell(440 * 2 ** (n / 12), .13, i * .07, 1)); },
   coin(k) { bell(880 * 2 ** (Math.min(k, 18) / 24), .05, 0, .16); },
   open() { [0, 5, 9, 12, 17].forEach((n, i) => bell(330 * 2 ** (n / 12), .14, i * .08, 1.4)); },
+  // puzzle boxes: v is how hard, 0 to 1
+  knock(hollow) { if (hollow) { tone(210, .22, .34, 'sine', 150); tone(415, .12, .10, 'sine', 330); hiss(620, 2.2, .09, .16); } else { tone(104, .07, .34, 'sine', 74); hiss(1500, 1.2, .025, .14); } },
+  seat(of) { if (of === 'metal') { hiss(4200, 4, .03, .12); tone(1240, .07, .05, 'triangle', 900); tone(190, .05, .16, 'sine', 120); } else { hiss(900, 1.1, .05, .15, 520); tone(150, .07, .24, 'sine', 92); } },
+  slip(of) { of === 'metal' ? hiss(2600, 3, .07, .025) : hiss(760, 1.2, .1, .045, 980); },
+  stuck() { tone(82, .08, .26, 'sine', 60); hiss(420, 1, .04, .07); },
+  clink(of, v = .5) { const k = .25 + v * .75; if (of === 'glass') { bell(1870 + Math.random() * 160, .09 * k, 0, .22); hiss(3400, 3, .02, .1 * k); } else if (of === 'metal') { bell(1130 + Math.random() * 90, .1 * k, 0, .3); hiss(5200, 5, .02, .1 * k); } else { tone(330 + Math.random() * 40, .05, .22 * k, 'sine', 240); hiss(1300, 2, .025, .12 * k); } },
+  tock(soft) { soft ? (tone(300, .05, .12, 'sine', 210), hiss(1200, 2, .02, .05)) : (hiss(2900, 4, .016, .10), tone(760, .02, .05, 'triangle', 600)); },
+  lock() { hiss(2100, 2, .03, .2); tone(240, .08, .26, 'sine', 120); hiss(1500, 2, .04, .22, 900, .09); tone(130, .12, .32, 'sine', 70, .09); },
+  chime(L, gap = .16, len = 1.5) { L.forEach((n, i) => bell(523.25 * 2 ** (n / 12), .12, i * gap, len)); },
+  roll(v) {                                             // a ball rolling: one sound that follows its speed
+    if (!ac) return; if (!this.rn) { if (!v) return; const s = ac.createBufferSource(), b = ac.createBiquadFilter(), g = ac.createGain(); s.buffer = noise; s.loop = true; b.type = 'bandpass'; b.Q.value = 1.6; g.gain.value = 0; s.connect(b).connect(g).connect(out); s.start(); this.rn = { b, g }; }
+    const t = ac.currentTime, k = on ? Math.min(1, v) : 0; this.rn.g.gain.setTargetAtTime(k * .11, t, .04); this.rn.b.frequency.setTargetAtTime(260 + k * 520, t, .05);
+  },
   win() { [0, 4, 7, 12, 16, 19, 24].forEach((n, i) => bell(392 * 2 ** (n / 12), .15, i * .11, 1.6)); }
 };
 function env(g, v, t, d) { g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v, t + .003); g.gain.exponentialRampToValueAtTime(.0001, t + d); }

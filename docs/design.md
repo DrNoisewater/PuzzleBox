@@ -2,7 +2,7 @@
 
 > A copy for reading here and in Claude Code. The [live doc](https://claude.ai/artifact/C4fGoHbX7vHYmaQiGHSnkX) has the diagrams and is the one to edit.
 
-2026-12-24
+2026-12-27
 
 ## The goal
 
@@ -53,9 +53,9 @@ Points do one job: they uncover your next picture. You choose a locked painting,
 - **Nothing to farm.** Playing a picture again at a size and level you’ve already finished pays 1 point a piece and no bonuses. Going bigger or harder pays in full.
 - **You can change your mind.** Points move with you if you pick a different picture.
 
-Uncovering a picture takes 200, 300 or 450 points. All 42 locked ones together take 13,300.
+Uncovering a picture takes 200, 300 or 450 points. All 59 locked ones together take 18,150.
 
-The 60 paintings sit in seven sets: Van Gogh (12), Japan (14), Monet (8), Old masters (6), Out in the sun (8), Flowers and fruit (7) and City streets (5). Finishing a whole set adds 150 points.
+The 87 paintings sit in ten sets: Van Gogh (12), Japan (14), Monet (8), Old masters (6), Out in the sun (8), Flowers and fruit (7), City streets (5), Wonders of the world (11), Wild things (8) and Bold and bright (8). Finishing a whole set adds 150 points.
 
 *(Diagram in the live doc: worked out from the points rules in the game · 9 sizes, Medium)*
 
@@ -71,12 +71,12 @@ Every kind of puzzle hides a secret of its own. You find its pieces by playing t
 | --- | --- | --- | --- |
 | Jigsaws | A secret picture | 42 pieces | In the game |
 | 3D puzzles | A secret build | 24 pieces | In the game |
-| Puzzle boxes | Something hidden inside each box | One per box | Comes with the boxes |
+| Puzzle boxes | Something hidden inside each box | One per box | In the game |
 | All of them together | The super secret puzzle box | One, and the hardest | Last |
 
 ### The secret picture
 
-- **Every different painting you finish gives one piece.** Any 32 of the 60, plus the ten below, complete it.
+- **Every different painting you finish gives one piece.** Any 32 of the 87, plus the ten below, complete it.
 - **10 pieces** come from how you play. The home page gives one clue at a time.
 - **It has its own table.** Found pieces wait in their own drawer, with no picture underneath and no hints.
 - **The ending uses the 3D view.** The finished picture hides something you can only see by turning it. What it is stays out of this doc on purpose.
@@ -114,8 +114,9 @@ You can always play something you like, at any size and any level. Only pictures
 
 |   | Open from the start | Unlocks |
 | --- | --- | --- |
-| Pictures | 18 paintings, plus today’s puzzle | 42 paintings, in any order you choose |
-| Buildings | All seven, at every size |   |
+| Pictures | 28 paintings, plus today’s puzzle | 59 paintings, in any order you choose |
+| Buildings | All seventeen, at every size |   |
+| Puzzle boxes | All nine, in any order |   |
 | Your own photos |   | After your first finished puzzle, even a 12-piece one |
 | Piece counts, 12 to 500 | All of them |   |
 | Easy, Medium, Expert | All of them |   |
@@ -195,12 +196,12 @@ A computer is the best way to play, and the phone still has to feel complete. Th
 
 ## 3D puzzles
 
-Buildings come first, and seven are in the game. The Moon is out. It’s nearly all one color, so every piece would look alike.
+Buildings come first, and seventeen are in the game: ten of them are famous wonders and landmarks. The Moon is out. It’s nearly all one color, so every piece would look alike.
 
 | Kind | How it plays | Why it’s good | Work |
 | --- | --- | --- | --- |
 | Buildings and monuments | Slide curved pieces onto a plain white model. Drag to turn it, and tap a tower to bring it up close | You can walk around what you made, and night falls and the windows light up when it’s done | Playable now. Each new one is designed by hand |
-| Layered scene | A painting cut into three or four sheets of depth. Finish the back sheet, then the next slides in front | Uses the depth we already have for all 60 paintings | Medium |
+| Layered scene | A painting cut into three or four sheets of depth. Finish the back sheet, then the next slides in front | Uses the depth we already have for all 87 paintings | Medium |
 | Globe | Click curved pieces onto a ball. Use an old illustrated map, so every piece has something on it | Uses the same curved pieces as the towers | Small |
 
 The hard part is seeing the spot you need, so the buildings leave room for your hands. Every piece has to go in with the whole building on screen. Bringing one part up close is a convenience, never the only way.
@@ -212,7 +213,7 @@ The hard part is seeing the spot you need, so the buildings leave room for your 
 
 The levels work a little differently here. Pieces never need turning, and the level sets how much color shows on the white model: soft on Easy, faint on Medium, none on Expert.
 
-### The seven buildings
+### The seventeen buildings
 
 | Building | Pieces | When night falls |
 | --- | --- | --- |
@@ -223,6 +224,16 @@ The levels work a little differently here. Pieces never need turning, and the le
 | The fairy-tale castle | 71, 108 or 185 | Drifting lights |
 | The Taj Mahal | 72, 109 or 184 | Drifting lights |
 | St. Basil’s Cathedral | 79, 116 or 187 | Snow |
+| The Leaning Tower of Pisa | 40, 64 or 100 | Blossom petals |
+| The Eiffel Tower | 60, 104 or 150 | Drifting lights |
+| The Statue of Liberty | 50, 83 or 135 | The torch sweeps round |
+| The swan castle | 79, 118 or 189 | Snow |
+| Notre-Dame | 82, 132 or 186 | Blossom petals |
+| The Colosseum | 64, 108 or 180 | Blossom petals |
+| The Treasury at Petra | 72, 113 or 181 | Drifting lights |
+| Chichen Itza | 64, 112 or 168 | Drifting lights |
+| The Great Wall | 68, 113 or 169 | Snow |
+| The Hanging Gardens | 63, 112 or 167 | Blossom petals |
 
 ### Which buildings next
 
@@ -233,22 +244,55 @@ The best ones give every part its own color or pattern, and have parts that can 
 | A windmill in a tulip field | The sails turn when you finish it |
 | A gingerbread house | Every piece has its own candy, so it’s the easiest to start |
 | A crooked haunted house | Each room is a different color, and it’s made for the night ending |
-| Notre-Dame | The rose windows glow. The hardest of the four |
+
+## Puzzle boxes
+
+A real box you hold, turn over, listen to and open. Every one is based on a real kind of puzzle box or lock, and its start page says which.
+
+They run from three gentle moves to a cabinet that takes more than thirty. The first few each teach one idea. The later ones join ideas the player already knows.
+
+### Nobody should wonder what they can do
+
+| What you can do | How | What it tells you |
+| --- | --- | --- |
+| Turn the box | Drag beside it, or twist with two fingers | Every side holds something, the bottom too |
+| Feel | A button, free, as often as you like | Every separate piece lights up, and it says how many are round the back |
+| Knock | Tap the wood | A hollow spot has a space behind it |
+| Shake | A button, or wiggle the box or the phone | What is loose inside, and where it is now |
+| Tip or tilt | Turn the box over, or lean it with Tilt | Loose things fall to the low side |
+| Spin | Flick it sideways | Things inside are thrown outward |
+| Slide, twist, press | Push a part with your finger | A part that is held gives a hair, and says what it feels like |
+| Use something | Tap it in your hand, then tap where it goes, or drag it there | Whether it fits |
+
+- **The start page lists what this box answers to.** A box never needs something it didn’t mention.
+- **A new move is introduced once,** with a short line, on the box where it first matters.
+- **Every sound is also written down,** so the game can be played with the sound off.
+- **Hints are always right.** They are worked out from where the box is now. The first tap says where to look, and the second shows the move.
+- **Nobody can get stuck.** A solver checks every position a box can be in and proves there’s a way out of each one.
+- **It keeps your place,** down to the last half-open drawer.
+
+### Points
+
+Every discovery on the way in pays, and opening the box pays more. Harder boxes pay more for both. A discovery made with a hint pays nothing, and neither does solving the same box again.
+
+### Something hidden in each
+
+Every box holds one more thing that you don’t need to open it. After a box is open, a single line nudges you toward it. What they are stays out of this doc on purpose.
 
 ## Puzzle Box
 
 Puzzle Box is worth doing if it stays small. Aim for about six kinds, each as finished as the jigsaw, and never start one until the last feels done.
 
-*(Diagram in the live doc: the Puzzle Box plan · 6 kinds, 2 playable now)*
+*(Diagram in the live doc: the Puzzle Box plan · 6 kinds, 3 playable now)*
 
 All of this progress lands in the same place, so an evening of ring puzzles can still uncover a painting. Snug keeps its name as the jigsaw compartment.
 
 | Order | Kind | Why here |
 | --- | --- | --- |
 | 1 | Jigsaws | Playable now |
-| 2 | 3D puzzles | Playable now, with seven buildings |
-| 3 | Ring puzzles | Quick to build, and works with every painting we have |
-| 4 | Puzzle boxes | The signature kind. Each box is designed by hand, so start with three and hide something in every one |
+| 2 | 3D puzzles | Playable now, with seventeen buildings |
+| 3 | Puzzle boxes | Playable now, with nine boxes. The signature kind: each one is designed by hand and hides something |
+| 4 | Ring puzzles | Quick to build, and works with every painting we have |
 | 5 | Stained glass | A calm one with a beautiful ending |
 | 6 | Wooden blocks | The hardest to make feel good on a touch screen, so it goes last |
 
@@ -271,19 +315,20 @@ The whole game lives in the [PuzzleBox repo](https://github.com/DrNoisewater/Puz
 | --- | --- |
 | “Add this painting”, with the picture | It’s trimmed and resized, gets its 3D depth, and Claude names its parts |
 | “Add a windmill” | Claude designs it from a working template, then checks every piece can be reached at every size |
-| “Check everything” | Every painting and building is checked, then the real game is played in a browser |
+| “Add a puzzle box” | Claude designs it from a real one, and a solver proves it can be opened and nobody can get stuck |
+| “Check everything” | Every painting, building and puzzle box is checked, then the real game is played in a browser |
 | “Release it” | Only what changed goes to the live game |
 
 The checks also protect saved games. They stop a release that would move a secret piece someone has found, or recut a puzzle someone has started.
 
 ## Build order
 
-Sixty paintings, seven buildings and both of their secrets are in the game now. The next step is playing them and tuning the feel.
+Eighty-seven paintings, seventeen buildings, nine puzzle boxes and all of their secrets are in the game now. The next step is playing them and tuning the feel.
 
-1. **In the game now.** Points, named parts, uncovering pictures, earned hints, drawer rules, switching puzzles, three screen layouts, 60 paintings in sets, seven buildings, the secret picture and the secret build.
-1. **Next: tune by playing.** Finish two paintings and a building at different sizes, note where it drags, then adjust points and the size of the parts.
-1. **Then the Puzzle Box front page.** With two kinds of puzzle in the game, it has a job to do.
-1. **After that,** ring puzzles, then the first three puzzle boxes.
+1. **In the game now.** Points, named parts, uncovering pictures, earned hints, drawer rules, switching puzzles, three screen layouts, 87 paintings in sets, seventeen buildings, nine puzzle boxes with something hidden in each, the secret picture and the secret build.
+1. **Next: tune by playing.** Finish two paintings and a building at different sizes, and open the boxes in order. Note where it drags or where a clue is missing, then adjust.
+1. **Then the Puzzle Box front page.** With three kinds of puzzle in the game, it has a job to do.
+1. **After that,** ring puzzles.
 1. **Last,** the super secret puzzle box, once every kind has its secret.
 
 The number to watch is how many started puzzles get finished. If the middle still drags, make the named parts smaller before adding more rewards.
@@ -293,7 +338,7 @@ The number to watch is how many started puzzles get finished. If the middle stil
 The game already works the way each suggestion describes, except the last two, which aren’t built.
 
 - [ ] **Photos:** open after the first finished puzzle, or later? Suggested: after the first.
-- [ ] **Locked paintings:** is 42 locked and 18 open the right split? Suggested: keep it for now.
+- [ ] **Locked paintings:** is 59 locked and 28 open the right split? Suggested: keep it for now.
 - [ ] **Replays:** should a repeat at the same size pay less? Suggested: yes.
 - [ ] **Next buildings:** which three? Suggested: the windmill, the gingerbread house and the haunted house.
-- [ ] **The name:** move to Puzzle Box now that there are two kinds of puzzle? Suggested: yes, together with the front page.
+- [ ] **The name:** move to Puzzle Box now that there are three kinds of puzzle? Suggested: yes, together with the front page.

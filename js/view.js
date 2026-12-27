@@ -124,9 +124,9 @@ export class View {
         .replace('#include <roughnessmap_fragment>', 'float roughnessFactor=mix(roughness+uPar*.12,.96,vInfo.x);')
         .replace('#include <metalnessmap_fragment>', 'float metalnessFactor=mtl.r*.92; roughnessFactor=mix(roughnessFactor,.27,mtl.r);')
         .replace('#include <normal_fragment_maps>', /* glsl */`
-          if(uSolid>.5 && vInfo.x<.5){                         // relief from the painted surface, on any curve
+          if(uSolid>.5 && vInfo.x<.5){                         // relief from the painted surface, on any curve; none where it is CARVED (blue)
             float h0=hgt(vImg), hx=hgt(vImg+gDx)-h0, hy=hgt(vImg+gDy)-h0; vec3 sx=dFdx(-vViewPosition), sy=dFdy(-vViewPosition), r1=cross(sy,normal), r2=cross(normal,sx); float dt=dot(sx,r1);
-            vec3 g=sign(dt)*(hx*r1+hy*r2)*uPaint; normal=normalize(abs(dt)*normal-g);
+            vec3 g=sign(dt)*(hx*r1+hy*r2)*uPaint*(1.-mtl.b); normal=normalize(abs(dt)*normal-g);
           } else
           if(vInfo.x<.5 && uPaint>.001){
             vec2 e=max(uTexel*1.1,(abs(gDx)+abs(gDy))*.55);
