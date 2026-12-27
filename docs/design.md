@@ -229,7 +229,11 @@ The levels work a little differently here. Pieces never need turning, and the le
 | The Statue of Liberty | 50, 84 or 138 | The torch sweeps round |
 | The swan castle | 79, 118 or 189 | Snow |
 | Notre-Dame | 82, 132 or 186 | Blossom petals |
-WONDERS
+| The Colosseum | 64, 108 or 180 | Blossom petals |
+| The Treasury at Petra | 72, 113 or 181 | Drifting lights |
+| Chichen Itza | 64, 112 or 168 | Drifting lights |
+| The Great Wall | 68, 113 or 169 | Snow |
+| The Hanging Gardens | 63, 112 or 167 | Blossom petals |
 
 ### Which buildings next
 
