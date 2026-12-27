@@ -22,8 +22,13 @@ export const FINDS = {
   book: {
     whisper: 'Every old library has a worm or two. Look where the pages are.', is: S => S.worm === 1,
     parts: {
-      hole: { name: 'the wormhole', secret: true, press: [-1, 0, 0], by: .02, of: 'wood', face: [1, 0, 0], can: S => S.cover === 4 && S.worm === 0, do: S => { S.worm = 1; }, after: g => g.cap('Someone was home after all.', 'hand'), stuck: S => S.worm ? 'He’s already out.' : 'A small round hole in the gilt. Nobody answers. Perhaps when the book is open.', mesh: K => { const m = K.lie(K.rod(.17, .04, K.plain('#1a0f0a')), [1, 0, 0]); m.position.set(2.06, -2.1, .3); return m; } },
-      worm: { name: 'the bookworm', secret: true, slide: [1, 0, 0], by: .5, slow: 4, lim: () => false, stuck: () => 'He’s busy reading.', mesh: K => { const m = K.lie(K.rod(.13, .7, K.plain('#8fae4a')), [1, 0, 0]); m.position.set(1.68, -2.1, .3); return m; } }
+      hole: { name: 'the wormhole', secret: true, press: [-1, 0, 0], by: .02, of: 'wood', face: [1, 0, 0], can: S => S.cover === 4 && S.worm === 0, do: S => { S.worm = 1; }, after: g => g.cap('Someone was home after all.', 'hand'), stuck: S => S.worm ? 'He’s already out.' : 'A small round hole in the gilt. Nobody answers. Perhaps when the book is open.', mesh: K => { const L = Array.from({ length: 18 }, (_, k) => { const a = k / 18 * Math.PI * 2, r = .105 + .02 * Math.sin(k * 2.6) + (k % 5 ? 0 : .016); return [Math.cos(a) * r, Math.sin(a) * r]; }), m = K.plate(L, .02, K.plain('#241006', { rough: .9 }), { bevel: .004 }), rim = K.hoop(.118, .016, K.plain('#8a5a20', { rough: .7 }), [2.06, -2.1, .3]); K.face(m, [1, 0, 0]); m.position.set(2.056, -2.1, .3); rim.rotation.y = Math.PI / 2; rim.scale.z = .5; return K.group(m, rim); } },
+      worm: { name: 'the bookworm', secret: true, show: S => S.worm === 1, slide: [1, 0, 0], by: .5, slow: 4, lim: () => false, stuck: () => 'He’s busy reading.', mesh: K => { const skin = K.plain('#93b84c', { rough: .35, coat: .8 }), pale = K.plain('#b7d672', { rough: .35, coat: .8 }), dark = K.plain('#22160c', { rough: .2, coat: 1 }), brass = K.metal('gold'), L = [];
+        for (let i = 0; i < 6; i++) L.push(K.ball(.085 + i * .004, i % 2 ? skin : pale, [1.4 + i * .1, -2.1 + Math.sin(i * 1.9) * .018, .3]));
+        L.push(K.ball(.14, skin, [1.96, -2.07, .3]));
+        for (const s of [-1, 1]) { const g = K.hoop(.048, .009, brass, [2.096, -2.05, .3 + s * .058]); g.rotation.y = Math.PI / 2; L.push(g, K.ball(.019, dark, [2.093, -2.05, .3 + s * .058]), K.tube([[1.96, -1.95, .3 + s * .05], [1.99, -1.87, .3 + s * .08], [2.04, -1.85, .3 + s * .11]], .009, dark, { seg: 8 }), K.ball(.022, pale, [2.045, -1.85, .3 + s * .113]), K.ball(.024, K.plain('#e8907a'), [2.076, -2.1, .3 + s * .093])); }
+        L.push(K.tube([[2.092, -2.05, .28], [2.1, -2.04, .3], [2.092, -2.05, .32]], .007, brass, { seg: 6 }), K.tube([[2.085, -2.11, .265], [2.1, -2.135, .3], [2.085, -2.11, .335]], .009, dark, { seg: 10 }));
+        return K.group(L); } }
     }
   },
   hakone: {
@@ -33,7 +38,11 @@ export const FINDS = {
   },
   ferry: {
     whisper: 'They all live on the other side, you know. Somebody should take them home.', is: S => S.frog === 1, then: S => { if (S.drawer === 3 && !S.fox && !S.goose && !S.grain) S.frog = 1; },
-    parts: { frog: { name: 'the lily pad', secret: true, slide: [0, 1, 0], by: .5, slow: 4, lim: () => false, stuck: () => 'It bobs a little, and stays where it is.', mesh: K => K.group(K.rod(.42, .05, K.plain('#4d8c4a'), { at: [.55, .44, 1.5] }), K.ball(.22, K.metal('gold'), [.55, .16, 1.5])) } }
+    parts: { frog: { name: 'the lily pad', secret: true, slide: [0, 1, 0], by: .5, slow: 4, lim: () => false, stuck: () => 'It bobs a little, and stays where it is.', mesh: K => { const x = .55, z = 1.5, r = .38, pts = [[0, 0]]; for (let i = 0; i <= 26; i++) { const a = .28 + i / 26 * (Math.PI * 2 - .56); pts.push([Math.cos(a) * r, Math.sin(a) * r]); }
+      const leaf = K.plate(pts, .03, K.paint(1, 1, g => { g.fillStyle = '#4f9246'; g.fillRect(-1, -1, 2, 2); K.dot(g, 0, 0, .5, null, '#2f6b34', .2); for (let i = 0; i < 11; i++) { const a = .5 + i / 11 * (Math.PI * 2 - .7); K.line(g, [[0, 0], [Math.cos(a) * .42, Math.sin(a) * .42]], '#a8d27a', .022); } K.dot(g, 0, 0, .05, '#c9e08a'); }, { gloss: .7, px: 200 }), { bevel: .008 }); K.face(leaf, [0, 1, 0]); leaf.rotateZ(1.9); leaf.position.set(x, .434, z - .09);
+      const green = K.plain('#6fae3a', { rough: .3, coat: .8 }), deep = K.plain('#4d8a2c', { rough: .35, coat: .8 }), cream = K.plain('#f1e3a0', { rough: .35, coat: .6 }), black = K.plain('#140d06', { rough: .15, coat: 1 }), gold = K.metal('gold'), blob = (m, X, Y, Z, a, b, c) => { const q = K.ball(1, m, [x + X, Y, z + Z]); q.scale.set(a, b, c); return q; };
+      const F = K.group(blob(green, 0, .14, -.02, .2, .15, .22), blob(cream, 0, .11, .09, .16, .11, .14), blob(green, 0, .24, .09, .17, .1, .13), ...[-1, 1].flatMap(s => [blob(green, s * .095, .31, .11, .07, .07, .07), blob(gold, s * .1, .32, .155, .045, .045, .03), blob(black, s * .102, .322, .182, .022, .03, .012), blob(deep, s * .17, .07, -.05, .085, .08, .15), blob(green, s * .13, .01, .12, .05, .035, .09), blob(deep, s * .05, .27, -.12, .03, .03, .03)]), K.tube([[x - .11, .225, z + .185], [x, .195, z + .235], [x + .11, .225, z + .185]], .011, black, { seg: 14 }), ...[-1, 1].map(s => blob(K.plain('#e8907a'), s * .13, .23, .175, .028, .016, .015)));
+      return K.group(leaf, F); } } }
   },
   essaouira: {
     whisper: 'Lock it again. A key can turn two ways.', is: S => S.nook === 1, tweak: b => { b.parts.lock.from = -1; b.parts.lock.stuck = S => S.key === 2 ? S.lid ? 'It won’t turn while the lid is up.' : '' : 'A keyhole, and nothing in it.'; }, then: S => { if (S.lock === -1) S.nook = 1; },
