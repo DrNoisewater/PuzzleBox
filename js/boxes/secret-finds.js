@@ -42,7 +42,7 @@ export const FINDS = {
   },
   songbird: {
     whisper: 'She may be made of brass and feathers, but she likes to be petted. Be patient with her.', is: S => S.pet === 3,
-    parts: { egg: { name: 'the egg', secret: true, show: S => S.pet === 3, mesh: K => { const m = K.ball(.15, K.metal('gold'), [.62, 1.55, .3]); m.scale.y = 1.25; return m; } } }
+    parts: { egg: { name: 'the egg', secret: true, show: S => S.pet === 3, mesh: K => { const gold = K.metal('gold'), at = [.95, 1.36, .18], T = K.THREE, pts = []; for (let k = 0; k <= 8; k++) { const t = k / 8, r = .15 * Math.sin(Math.PI * Math.min(.97, t * .94 + .03)) ** .8 * (1 - .12 * t); pts.push([r, t * .38]); } const egg = K.lathe(pts, K.jewel('#f4ecd8'), { seg: 32 }); egg.position.set(at[0], at[1] + .025, at[2]); egg.rotation.z = -.12; const nest = []; for (let i = 0; i < 9; i++) { const h = K.mesh(new T.TorusGeometry(.14 + (i % 3) * .018, .011, 6, 28), gold, [at[0] + Math.sin(i * 2.3) * .012, at[1] + .025 + (i % 4) * .018, at[2] + Math.cos(i * 1.7) * .012]); h.rotation.set(Math.PI / 2 + Math.sin(i * 3) * .13, Math.cos(i * 5) * .13, 0); nest.push(h); } const band = K.hoop(.133, .013, gold, [at[0] + .02, at[1] + .2, at[2]]); band.rotation.set(Math.PI / 2, -.12, 0); return K.group(egg, band, K.ball(.028, K.jewel('#c81e50'), [at[0] + .025, at[1] + .2, at[2] + .14]), K.fuse(nest)); } } }
   },
   scholar: {
     whisper: 'The rings know one more word. A single window is lit. What is the rest of the town doing?', is: S => S.pen === 1,
@@ -86,7 +86,10 @@ export const FINDS = {
   },
   egg: {
     whisper: 'Shut it again. Then let every flower stand on its neighbor’s root.', is: S => S.nest === 1, then: S => { const m = n => (n % 5 + 5) % 5; if (S.seen && !S.crown && m(S.a) && m(S.a) === m(S.b) && m(S.a) === m(S.c)) S.nest = 1; },
-    parts: { nest: { name: 'the back of the marble foot', secret: true, slide: [0, 0, -1], by: .8, slow: 5, face: [0, 0, -1], of: 'metal', lim: () => false, stuck: () => 'The marble at the back has a line round it too. Funny, that.', mesh: K => K.group(K.slab(1.1, .42, .1, K.plain('#e8dfd0'), { at: [0, -3, -1.86] }), K.slab(1, .06, 1.2, K.plain('#e8dfd0'), { at: [0, -3.17, -1.25] }), K.ball(.2, K.metal('gold'), [0, -3, -1.4])) } }
+    parts: { nest: { name: 'the back of the marble foot', secret: true, slide: [0, 0, -1], by: .8, slow: 5, face: [0, 0, -1], of: 'metal', lim: () => false, stuck: () => 'The marble at the back has a line round it too. Funny, that.', mesh: K => { const gold = K.metal('gold'), m = K.M.get('eggMarble') || K.plain('#f0eae0', { rough: .25, coat: 1 }), blue = K.felt('#1c2f6e'), z = -1.86, at = [0, -3.09, -1.5], G = K.group(K.slab(1.12, .425, .1, m, { r: .012, at: [0, -3, z] }), K.slab(1.04, .05, 1.14, gold, { r: .008, at: [0, -3.185, z + .6] }), K.slab(.98, .025, 1.08, blue, { r: .005, at: [0, -3.15, z + .6] }), ...[-1, 1].map(q => K.slab(.045, .3, 1.12, gold, { r: .012, at: [q * .515, -3.04, z + .6] })), K.slab(1.06, .3, .045, gold, { r: .012, at: [0, -3.04, z + 1.17] }));
+        const nest = Array.from({ length: 9 }, (_, i) => { const h = K.mesh(new K.THREE.TorusGeometry(.2 + (i % 3) * .02, .012, 6, 30), gold, [at[0] + Math.sin(i * 2.3) * .014, at[1] - .045 + (i % 4) * .022, at[2] + Math.cos(i * 1.7) * .014]); h.rotation.set(Math.PI / 2 + Math.sin(i * 3) * .13, Math.cos(i * 5) * .13, 0); return h; });
+        const eggs = [['#2f6fb0', -.09, .04], ['#c4142c', .09, .05], ['#2a9468', 0, -.09]].flatMap(([c, x, dz], i) => { const p = [at[0] + x, at[1] + .025, at[2] + dz], e = K.ball(.078, K.jewel(c), p), h = K.mesh(new K.THREE.TorusGeometry(.079, .008, 6, 30), gold, p); e.scale.y = 1.3; e.rotation.z = (i - 1) * .35; h.rotation.set(Math.PI / 2, (i - 1) * .35, 0, 'YXZ'); return [e, h]; });
+        G.add(K.fuse(nest), ...eggs, K.plate(K.star(6, .06, .025), .02, gold, { at: [0, -3, z - .06], bevel: .005 })); return G; } } }
   },
   clockmaker: {
     whisper: 'The little man has seen the sun and the moon. He has one more favorite.', is: S => S.urn === 1, tweak: b => { b.parts.man.tries = [4, 2]; }, then: S => { if (S.crown === 1 && S.stage === 0 && mod(S.man, 8) === 2) S.urn = 1; },
