@@ -169,7 +169,7 @@ const lamp = P => {
 
 // ---- the stand: track, meadow, water tower, friends ------------------------------------
 const std = (c, r, o = {}) => new THREE.MeshStandardMaterial({ color: c, roughness: r, ...o });
-function sign(text, w, h, bg, fg) { const c = document.createElement('canvas'); c.width = 512; c.height = Math.round(512 * h / w); const g = c.getContext('2d'); g.fillStyle = bg; g.fillRect(0, 0, c.width, c.height); g.strokeStyle = fg; g.lineWidth = 12; g.strokeRect(14, 14, c.width - 28, c.height - 28); g.fillStyle = fg; g.font = `900 ${c.height * .5}px Georgia, serif`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(text, c.width / 2, c.height / 2 + 4, c.width - 60); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return put(new THREE.BoxGeometry(w, h, .06), std(0xffffff, .7, { map: t }), 0, 0, 0); }
+function sign(text, w, h, bg, fg) { const c = document.createElement('canvas'); c.width = 512; c.height = Math.round(512 * h / w); const g = c.getContext('2d', { willReadFrequently: true }); g.fillStyle = bg; g.fillRect(0, 0, c.width, c.height); g.strokeStyle = fg; g.lineWidth = 12; g.strokeRect(14, 14, c.width - 28, c.height - 28); g.fillStyle = fg; g.font = `900 ${c.height * .5}px Georgia, serif`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(text, c.width / 2, c.height / 2 + 4, c.width - 60); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return put(new THREE.BoxGeometry(w, h, .06), std(0xffffff, .7, { map: t }), 0, 0, 0); }
 const rod = (G, m, a, b, r) => { const A = new THREE.Vector3(...a), B = new THREE.Vector3(...b), d = B.clone().sub(A), c = put(new THREE.CylinderGeometry(r, r, d.length(), 8), m, ...A.clone().add(B).multiplyScalar(.5).toArray()); c.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), d.normalize()); G.add(c); return c; };
 function wheel(G, x, y, z, r, n, red, brass, iron) {                                  // a spoked wheel with a brass rim, facing out from the side
   const W = new THREE.Group(), d = Math.sign(z); W.position.set(x, y, z);
@@ -180,7 +180,7 @@ function wheel(G, x, y, z, r, n, red, brass, iron) {                            
   G.add(W);
 }
 // ---- the friends by the line, sculpted round ------------------------------------------
-const paintTex = (w, h, f) => { const c = document.createElement('canvas'); c.width = w; c.height = h; f(c.getContext('2d'), w, h); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t; };
+const paintTex = (w, h, f) => { const c = document.createElement('canvas'); c.width = w; c.height = h; f(c.getContext('2d', { willReadFrequently: true }), w, h); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t; };
 const dice = seed => () => (seed = seed * 16807 % 2147483647) / 2147483647;
 const V = a => new THREE.Vector3(...a);
 function kit(P) {                                                                      // little modelling tools inside one group

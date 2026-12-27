@@ -75,4 +75,5 @@ Files with `secret` in the name hold surprises, and `js/boxes/` holds the way in
 - The live game's page also has `window.claude.use('db')`, which carries progress between devices. Anywhere else, saving falls back to the browser's own storage. Photos always stay on the device.
 - All three kinds of puzzle draw on one canvas. `use(b)` in `main.js` switches between jigsaws and buildings, `playBox` opens a box, and each has to stop the others.
 - `window.snug` exposes the running game for tests (`snug.boxes.game` for a puzzle box). `STEP` in `dev/tests/kit.py` freezes the clock, because drawing without a graphics card is slow.
+- Paint textures on a canvas made with `getContext('2d', { willReadFrequently: true })`. Without it, plain Chrome froze for over a minute on the globe. The Chromium in a cloud session hides this, so time loading in an ordinary Chrome too.
 - In a test, dragging diagonally out of a drawer counts as scrolling. Pull sideways first (`Finger.drag(..., out=-60)`).

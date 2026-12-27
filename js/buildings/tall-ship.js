@@ -155,7 +155,7 @@ function deck(G, outlineAt, place, inset, col, g) {                     // a pla
   const n = 90, P = [0, 0, 0], UV = [.5, .5], I = []; let cx = 0, cy = 0;
   for (let i = 0; i < n; i++) { const [x, z] = outlineAt(i / n), p = place(x, z * inset); P.push(...p); UV.push(p[0] / 1.6, p[2] / 1.6); cx += p[0] / n; cy += p[1] / n; }
   const mid = place(cx - (place(0, 0)[0]), 0); P[0] = mid[0]; P[1] = mid[1]; UV[0] = mid[0] / 1.6; UV[1] = 0; for (let i = 0; i < n; i++) I.push(0, i + 1, (i + 1) % n + 1);
-  const c = document.createElement('canvas'); c.width = c.height = 256; const q = c.getContext('2d'); q.fillStyle = col; q.fillRect(0, 0, 256, 256); for (let k = 0; k < 16; k++) { q.fillStyle = k % 2 ? '#0000001e' : '#ffffff14'; q.fillRect(0, k * 16, 256, 16); q.fillStyle = '#3a200c88'; q.fillRect(0, k * 16, 256, 2); q.fillRect((k * 97) % 256, k * 16, 2, 16); }
+  const c = document.createElement('canvas'); c.width = c.height = 256; const q = c.getContext('2d', { willReadFrequently: true }); q.fillStyle = col; q.fillRect(0, 0, 256, 256); for (let k = 0; k < 16; k++) { q.fillStyle = k % 2 ? '#0000001e' : '#ffffff14'; q.fillRect(0, k * 16, 256, 16); q.fillStyle = '#3a200c88'; q.fillRect(0, k * 16, 256, 2); q.fillRect((k * 97) % 256, k * 16, 2, 16); }
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping;
   const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); geo.setAttribute('uv', new THREE.Float32BufferAttribute(UV, 2)); geo.setIndex(I); geo.computeVertexNormals(); const m = put(geo, new THREE.MeshStandardMaterial({ map: t, roughness: .85, side: THREE.DoubleSide }), 0, 0, 0); if (g != null) m.userData.g = g; m.castShadow = false; G.add(m);
 }
@@ -164,7 +164,7 @@ function bent(G, m, pts, r, r2 = r, g) { const c = new THREE.CatmullRomCurve3(pt
 // the sea, painted: long swells, broken crests, the bow wave and the wake astern
 const SEA = 5.2;
 function seaMap() {
-  const S = 1024, c = document.createElement('canvas'); c.width = c.height = S; const g = c.getContext('2d'), k = S / (SEA * 2); let seed = 11; const R = () => (seed = seed * 16807 % 2147483647) / 2147483647; g.translate(S / 2, S / 2); g.scale(k, k); g.lineCap = 'round';
+  const S = 1024, c = document.createElement('canvas'); c.width = c.height = S; const g = c.getContext('2d', { willReadFrequently: true }), k = S / (SEA * 2); let seed = 11; const R = () => (seed = seed * 16807 % 2147483647) / 2147483647; g.translate(S / 2, S / 2); g.scale(k, k); g.lineCap = 'round';
   const bg = g.createRadialGradient(0, 0, 1, 0, 0, SEA); bg.addColorStop(0, '#1d86a4'); bg.addColorStop(.6, '#17698f'); bg.addColorStop(1, '#0e4170'); g.fillStyle = bg; g.fillRect(-SEA, -SEA, SEA * 2, SEA * 2);
   const line = (pts, w, col) => { g.strokeStyle = col; g.lineWidth = w; g.beginPath(); g.moveTo(...pts[0]); if (pts.length === 3) g.quadraticCurveTo(...pts[1], ...pts[2]); else g.bezierCurveTo(...pts[1], ...pts[2], ...pts[3]); g.stroke(); };
   for (let i = 0; i < 900; i++) { const x = (R() - .5) * SEA * 2, z = (R() - .5) * SEA * 2, l = .2 + R() * .7, lift = .05 + R() * .13; line([[x - l / 2, z], [x, z - lift], [x + l / 2, z]], .03 + R() * .07, ['#0f4c7440', '#2ea6b848', '#0c3a6450', '#55c6c438'][i % 4]); }

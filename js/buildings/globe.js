@@ -253,8 +253,8 @@ function column(P) {
 
 // ---- everything that isn't a piece -------------------------------------------------
 const mat = (c, r = .6, m = 0) => new THREE.MeshStandardMaterial({ color: c, roughness: r, metalness: m });
-const tex = (w, h, draw) => { const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d'), c); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t; };
-const painted = (w, h, sw, sh, draw, r = .7) => new THREE.MeshStandardMaterial({ map: tex(w, h, c => { const g = c, m = document.createElement('canvas').getContext('2d'), P = { c: g, m, W: sw, H: sh, R: rnd(8) }; g.setTransform(w / sw, 0, 0, -h / sh, 0, h); draw(P); }), roughness: r });
+const tex = (w, h, draw) => { const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d', { willReadFrequently: true }), c); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t; };
+const painted = (w, h, sw, sh, draw, r = .7) => new THREE.MeshStandardMaterial({ map: tex(w, h, c => { const g = c, m = document.createElement('canvas').getContext('2d', { willReadFrequently: true }), P = { c: g, m, W: sw, H: sh, R: rnd(8) }; g.setTransform(w / sw, 0, 0, -h / sh, 0, h); draw(P); }), roughness: r });
 const cyl = (r0, r1, h, n = 24) => new THREE.CylinderGeometry(r0, r1, h, n);
 const rod = (a, b, r, m) => { const A = new THREE.Vector3(...a), B_ = new THREE.Vector3(...b), d = B_.clone().sub(A), o = put(cyl(r, r, d.length(), 10), m, 0, 0, 0); o.position.copy(A).add(B_).multiplyScalar(.5); o.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), d.normalize()); return o; };
 const at = (o, x, y, z, ry = 0) => { o.position.set(x, y, z); o.rotation.y = ry; return o; };
@@ -263,7 +263,7 @@ function decor() {
   const G = new THREE.Group(), brass = gold(), wood = mat(0x6a3a1e, .45), dark = mat(0x4a2614, .4), leather = [0x8a2f26, 0x2f5a44, 0x2a4470, 0x9a6a24, 0x5a2f56], paper = mat(0xf2e4bc, .85);
   // the south cap of the ball, painted like the rest, with its own ice land
   { const cap = new THREE.SphereGeometry(R - .012, 96, 16, 0, TAU, (90 + 51) * DEG, 39 * DEG), cw = 2048, ch = 384, W = TAU * R * Math.cos(51 * DEG), H = R * 39 * DEG;
-    const t = tex(cw, ch, c => { const draw = document.createElement('canvas'); draw.width = cw; draw.height = ch; const g = draw.getContext('2d'), m = document.createElement('canvas').getContext('2d'), P = { c: g, m, W, H, R: rnd(3) }; g.setTransform(cw / W, 0, 0, -ch / H, 0, ch); world(P, -90, -51);
+    const t = tex(cw, ch, c => { const draw = document.createElement('canvas'); draw.width = cw; draw.height = ch; const g = draw.getContext('2d', { willReadFrequently: true }), m = document.createElement('canvas').getContext('2d', { willReadFrequently: true }), P = { c: g, m, W, H, R: rnd(3) }; g.setTransform(cw / W, 0, 0, -ch / H, 0, ch); world(P, -90, -51);
       for (const [f, lon] of [[penguins, -20], [iceberg, 40], [whale, 100], [penguins, 160], [iceberg, -80], [gulls, -140]]) { g.save(); m.save(); const x = (((lon - L0) % 360) + 360) % 360 / 360 * W; g.translate(x, H * (1 - 9 / 39)); g.scale(1.9, 1); f(P); g.restore(); m.restore(); }
       const sh = .25 * cw; c.drawImage(draw, sh, 0); c.drawImage(draw, sh - cw, 0); });
     const o = put(cap, new THREE.MeshStandardMaterial({ map: t, roughness: .6 }), 0, 0, 0); const h = new THREE.Group(); h.add(o); h.rotation.z = -TILT; h.position.set(0, CY, 0); G.add(h); }

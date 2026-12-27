@@ -30,6 +30,7 @@ It is the same kind of file as a building, in the same folder (`js/buildings/`),
 - **Decoration in the way.** Wheels, rigging, rings and ropes in `decor()` hide spots and count as blocking in the check. Keep them thin, leave a gap, or set `userData.g` so they move off with a part's `spread`.
 - **The far side of a thin thing.** Two sails or two wheels close together can't be reached. Use `spread`.
 - **One long part.** Past about 40 pieces a part stops feeling like a small finish. Split it.
+- **A canvas of your own** (a painted stand, a sign) needs `getContext('2d', { willReadFrequently: true })`. Without it thousands of small strokes go to the graphics side, and the page can stand still for many seconds. `P.c` and `P.m` already do this.
 - Curves need `fine: 2` or more when pieces look faceted, and `sharp: 2` where faces, letters or a map are painted small. Watch the triangle limit.
 
 ## Look twice at these

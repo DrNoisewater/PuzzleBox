@@ -247,7 +247,7 @@ function carriage() {
 function decor() {
   const G = new THREE.Group(), gm = gold(), rope = mat(0xd8bc80), wood = mat(0x8a5228), R = rnd(12);
   // lawn, gravel walks and parterres, painted on the ground
-  const c = document.createElement('canvas'); c.width = c.height = 1024; const x = c.getContext('2d'), m = 512, u = 1024 / 10.4, circ = (r, col) => { x.fillStyle = col; x.beginPath(); x.arc(m, m, r * u, 0, TAU); x.fill(); };
+  const c = document.createElement('canvas'); c.width = c.height = 1024; const x = c.getContext('2d', { willReadFrequently: true }), m = 512, u = 1024 / 10.4, circ = (r, col) => { x.fillStyle = col; x.beginPath(); x.arc(m, m, r * u, 0, TAU); x.fill(); };
   circ(5.2, '#5c9438'); for (let i = 0; i < 9000; i++) { x.fillStyle = ['#70aa44', '#4c822e', '#86ba50'][i % 3]; x.fillRect(R() * 1024, R() * 1024, 3, 7); }
   circ(3.55, '#e2c890'); circ(3.0, '#d5b87c'); x.strokeStyle = '#e2c890'; x.lineWidth = .62 * u; for (let k = 0; k < 4; k++) { const a = k * TAU / 4; x.beginPath(); x.moveTo(m, m); x.lineTo(m + Math.sin(a) * 5.2 * u, m + Math.cos(a) * 5.2 * u); x.stroke(); }
   for (let i = 0; i < 5000; i++) { const a = R() * TAU, r = R() * 3.55; x.fillStyle = ['#b89660', '#f4e2b4', '#a88450'][i % 3]; x.fillRect(m + Math.sin(a) * r * u, m + Math.cos(a) * r * u, 3, 3); }
@@ -262,7 +262,7 @@ function decor() {
   // the stage floor, its steps, the straw fire and the guy ropes that hold the gallery down
   const planks = put(new THREE.CylinderGeometry(2.46, 2.46, .06, 48), mat(0xb8824a, .85), 0, .83, 0); G.add(planks, put(new THREE.TorusGeometry(2.52, .05, 8, 64).rotateX(Math.PI / 2), gm, 0, .86, 0));
   // a painted cloth over the boards, and what the ground crew left on it
-  { const c = document.createElement('canvas'); c.width = c.height = 768; const q = c.getContext('2d'), m = 384, u = 768 / 4.8, P = { c: q, m: document.createElement('canvas').getContext('2d') }, d = (r, col) => { q.fillStyle = col; q.beginPath(); q.arc(0, 0, r, 0, TAU); q.fill(); };
+  { const c = document.createElement('canvas'); c.width = c.height = 768; const q = c.getContext('2d', { willReadFrequently: true }), m = 384, u = 768 / 4.8, P = { c: q, m: document.createElement('canvas').getContext('2d', { willReadFrequently: true }) }, d = (r, col) => { q.fillStyle = col; q.beginPath(); q.arc(0, 0, r, 0, TAU); q.fill(); };
     q.setTransform(u, 0, 0, -u, m, m); d(2.4, '#8a5a2e'); for (let k = -6; k <= 6; k++) L(P, [k * .36, -2.4, k * .36, 2.4], '#6a4020', .02); d(1.96, '#f0dcae'); d(1.86, '#2b4f9a'); for (let k = 0; k < 28; k++) { const a = k * TAU / 28; q.save(); q.translate(Math.sin(a) * 1.65, Math.cos(a) * 1.65); q.rotate(-a); if (k % 2) star(P, 0, 0, .1); else fleur(P, 0, 0, .3); q.restore(); } d(1.42, '#f0dcae'); d(1.34, '#a82834'); for (let k = 0; k < 16; k++) { const a = k * TAU / 16; Pg(P, [Math.sin(a - .14) * .75, Math.cos(a - .14) * .75, Math.sin(a) * 1.3, Math.cos(a) * 1.3, Math.sin(a + .14) * .75, Math.cos(a + .14) * .75], k % 2 ? '#e6b23f' : '#f6ecd6', .02); } d(.82, '#e0b85c'); d(.55, '#5a3a22');
     const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; const o = put(new THREE.CircleGeometry(2.4, 64), new THREE.MeshStandardMaterial({ map: t, roughness: .9 }), 0, .866, 0); o.rotation.x = -Math.PI / 2; G.add(o); }
   for (let k = 0; k < 14; k++) { const a = k * TAU / 14; G.add(ball(.09, mat(0x8a8078), Math.sin(a) * .62, .91, Math.cos(a) * .62, 1, .65, 1)); }
@@ -279,7 +279,7 @@ function decor() {
   const floor = put(new THREE.RingGeometry(.7, 1.96, 48).rotateX(-Math.PI / 2), mat(0xc8985c, .9), 0, 2.56, 0); floor.material.side = THREE.DoubleSide; G.add(floor);
   for (const [r, y, tube] of [[2.04, 2.52, .055], [2.1, 3.48, .055], [.72, 2.56, .04]]) G.add(put(new THREE.TorusGeometry(r, tube, 8, 64).rotateX(Math.PI / 2), r > 1 ? gm : mat(0x33363e, .4), 0, y, 0));
   const iron = mat(0x3a3e48, .45);
-  { const c = document.createElement('canvas'); c.width = 1024; c.height = 64; const q = c.getContext('2d'); for (let i = 0; i < 64; i++) { q.fillStyle = i % 2 ? '#8a2432' : '#a83440'; q.fillRect(i * 16, 0, 16, 64); } q.fillStyle = '#d9a53c'; q.fillRect(0, 0, 1024, 7); for (let i = 0; i < 64; i++) { q.beginPath(); q.arc(i * 16 + 8, 34, 3, 0, TAU); q.fill(); }
+  { const c = document.createElement('canvas'); c.width = 1024; c.height = 64; const q = c.getContext('2d', { willReadFrequently: true }); for (let i = 0; i < 64; i++) { q.fillStyle = i % 2 ? '#8a2432' : '#a83440'; q.fillRect(i * 16, 0, 16, 64); } q.fillStyle = '#d9a53c'; q.fillRect(0, 0, 1024, 7); for (let i = 0; i < 64; i++) { q.beginPath(); q.arc(i * 16 + 8, 34, 3, 0, TAU); q.fill(); }
     const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; const o = put(new THREE.CylinderGeometry(1.86, 1.83, .86, 64, 1, true), new THREE.MeshStandardMaterial({ map: t, roughness: .9, side: THREE.BackSide }), 0, 2.99, 0); o.castShadow = false; G.add(o); }
   for (let k = 0; k < 8; k++) { const a = k * TAU / 8; G.add(rod([Math.sin(a) * .72, 2.56, Math.cos(a) * .72], [Math.sin(a) * .42, 3.25, Math.cos(a) * .42], .025, iron)); }
   G.add(put(new THREE.CylinderGeometry(.55, .4, .3, 12, 1, true), new THREE.MeshStandardMaterial({ color: 0x4a4e58, roughness: .4, side: THREE.DoubleSide, wireframe: true }), 0, 3.38, 0), put(new THREE.TorusGeometry(.55, .035, 6, 24).rotateX(Math.PI / 2), iron, 0, 3.54, 0));
