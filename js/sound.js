@@ -31,6 +31,9 @@ export const sound = {
   tock(soft) { soft ? (tone(300, .05, .12, 'sine', 210), hiss(1200, 2, .02, .05)) : (hiss(2900, 4, .016, .10), tone(760, .02, .05, 'triangle', 600)); },
   lock() { hiss(2100, 2, .03, .2); tone(240, .08, .26, 'sine', 120); hiss(1500, 2, .04, .22, 900, .09); tone(130, .12, .32, 'sine', 70, .09); },
   chime(L, gap = .16, len = 1.5) { L.forEach((n, i) => bell(523.25 * 2 ** (n / 12), .12, i * gap, len)); },
+  song(n = 0) {                                         // a small mechanical bird: quick chirps, a trill, and a falling note
+    const L = [[2500, 3300, .09], [2700, 3500, .09], [3300, 2500, .16], [3000, 3700, .05], [3700, 3000, .05], [3000, 3700, .05], [3700, 3000, .05], [3400, 2200, .3]]; let t = 0; L.forEach(([a, b, d], i) => { const k = 1 + ((n * 7 + i * 3) % 5 - 2) * .035; tone(a * k, d, .055, 'sine', b * k, t); t += d + (i === 2 ? .12 : .035); }); return t;
+  },
   roll(v) {                                             // a ball rolling: one sound that follows its speed
     if (!ac) return; if (!this.rn) { if (!v) return; const s = ac.createBufferSource(), b = ac.createBiquadFilter(), g = ac.createGain(); s.buffer = noise; s.loop = true; b.type = 'bandpass'; b.Q.value = 1.6; g.gain.value = 0; s.connect(b).connect(g).connect(out); s.start(); this.rn = { b, g }; }
     const t = ac.currentTime, k = on ? Math.min(1, v) : 0; this.rn.g.gain.setTargetAtTime(k * .11, t, .04); this.rn.b.frequency.setTargetAtTime(260 + k * 520, t, .05);

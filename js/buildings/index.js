@@ -16,6 +16,10 @@ import chichenItza from './chichen-itza.js';
 import greatWall from './great-wall.js';
 import notreDame from './notre-dame.js';
 import hangingGardens from './hanging-gardens.js';
+import globe from './globe.js';
+import balloon from './balloon.js';
+import steamTrain from './steam-train.js';
+import tallShip from './tall-ship.js';
 import secret3 from './secret3.js';
 
-export const MODELS = [lighthouse, stBasils, canalHouses, pagoda, castle, clockTower, tajMahal, eiffelTower, colosseum, statueOfLiberty, leaningTower, swanCastle, petra, chichenItza, greatWall, notreDame, hangingGardens], ALL = [...MODELS, secret3];
+export const MODELS = [lighthouse, stBasils, canalHouses, pagoda, castle, clockTower, tajMahal, eiffelTower, colosseum, statueOfLiberty, leaningTower, swanCastle, petra, chichenItza, greatWall, notreDame, hangingGardens, globe, balloon, steamTrain, tallShip], ALL = [...MODELS, secret3];

@@ -11,7 +11,7 @@ These files are spoilers. Never describe how a box opens, or what is hidden in i
 
 ## Before you start
 
-- Start from a real box or lock and say so honestly in `real`, in two or three sentences.
+- Start from a real box or lock, or from an idea of our own built on something true. Say honestly in `real` which it is, in two or three sentences.
 - Write the chain of steps first. **Every step needs a clue the player can find on the box**: something that doesn't line up, a sound, a picture, a word. No step may need blind trial and error.
 - One new idea per box is plenty for an easy one. A hard one joins ideas the player has already met.
 - Read `js/works.js` (the kinds of part, at the top) and two finished boxes: `marble.js` (small) and `essaouira.js` (items, a key, a dial).
@@ -24,6 +24,17 @@ These files are spoilers. Never describe how a box opens, or what is hidden in i
 4. Hide one small thing in `js/boxes/secret-finds.js`. It must never be needed to open the box, and never be met on the way in. The solver checks both.
 5. `python3 dev/box.py cover ID` for the home page picture.
 6. `BOX=ID python3 dev/tests/game.py boxes` opens it with the real physics, leaving and coming back halfway.
+
+## How good it has to look
+
+A box should look like something a craftsman spent a year on. Boxes of our own design most of all, because there is no real one to point to. Ask these of every side, up close:
+
+- **No flat stickers.** A painted panel is painted by hand: `K.brush`, `K.leaf` and `K.bloom` shade every shape, `K.aged` adds wear and cracks, and `K.surface` with `high` makes it stand off the wood.
+- **No plain slabs.** Real joinery: `K.molding` with `K.profile` for a cornice, plinth and picture frames, posts, feet, panels set into frames.
+- **Every material reads at a glance.** Engraved brass, stitched leather, hammered iron and enamel over engine-turned gold all come from `K.surface` with a `tex` and `metal`. If brass could be wood, it isn't done.
+- **Shapes in the round, not drawings of them,** for anything the player will look at twice: `K.carving` for low relief.
+- **The open box is the reward.** Fill it, light it softly, and add one small thing nobody expected.
+- `surface()` costs more to make than `paint()`. Use it for up to about 15 faces, and paint the rest.
 
 ## What makes one fair
 

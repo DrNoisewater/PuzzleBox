@@ -3,7 +3,8 @@
 //
 // S holds where everything is, in whole notches: S.lid === 1. Kinds of part, by the field that names their direction:
 //   slide: [x,y,z]   a panel or drawer. `by` is how far one notch is, `to` the last notch (1 if left out)
-//   turn: [x,y,z]    a knob, hinge or ring, round `pivot`. `by` is the angle of one notch. `round: 26` makes a dial that goes all the way round
+//   turn: [x,y,z]    a knob, hinge or ring, round `pivot`. `by` is the angle of one notch. `round: 26` makes a dial that goes all the way round.
+//                    `step: true` with it: solved one click at a time, and `drag(S, s)` turns whatever else is geared to it by the same click
 //   press: [x,y,z]   a button. `do(S)` says what it does
 //   loose: [x,y,z]   something inside that falls when the box is tipped. `flung` parts move when the box spins
 //   ball: maze       a ball in a flat maze, see Maze below
@@ -59,6 +60,7 @@ export class Works {
     for (const id of this.ids) {
       const p = this.parts[id];
       if (p.press) { if (!p.can || p.can(S)) A.push({ do: 'press', id }); }
+      else if (p.round && p.step) { const [a, b] = this.range(id, S); if (a !== b) for (const s of [1, -1]) A.push({ do: 'dial', id, to: S[id] + s, s }); }
       else if (p.round) { const [a, b] = this.range(id, S); if (a !== b) for (const n of typeof p.tries === 'function' ? p.tries(S) : p.tries || []) if (n !== S[id]) A.push({ do: 'dial', id, to: n }); }
       else if (p.slide || p.turn) { for (const s of [1, -1]) if (this.can(id, s, S)) A.push({ do: 'move', id, to: S[id] + s }); }
       else if (p.item) { if (S[id] === 0 && p.found(S)) A.push({ do: 'take', id }); if (S[id] === 1 && p.fits && (!p.when || p.when(S))) A.push({ do: 'use', id }); }
@@ -71,11 +73,11 @@ export class Works {
   }
   after(S0, a) {
     const S = { ...S0 }, p = this.parts[a.id];
-    if (a.do === 'press') p.do(S); else if (a.do === 'move' || a.do === 'dial') S[a.id] = a.to; else if (a.do === 'take') S[a.id] = 1; else if (a.do === 'use') S[a.id] = 2; else if (a.do === 'tip') S.$ = a.to; else if (a.do === 'spin') this.whirl(S); else if (a.do === 'shake') this.jolt(S);
+    if (a.do === 'press') p.do(S); else if (a.do === 'move' || a.do === 'dial') { S[a.id] = a.to; if (a.s) p.drag?.(S, a.s); } else if (a.do === 'take') S[a.id] = 1; else if (a.do === 'use') S[a.id] = 2; else if (a.do === 'tip') S.$ = a.to; else if (a.do === 'spin') this.whirl(S); else if (a.do === 'shake') this.jolt(S);
     if (a.do === 'roll') { S[a.id] = a.to; return S; }                                       // a careful tilt moves the ball and nothing else
     this.box.then?.(S, a); return this.fall(S);
   }
-  key(S) { return this.ids.map(id => S[id]).join() + S.$; }
+  key(S) { return this.ids.map(id => { const p = this.parts[id]; return p.step ? (S[id] % p.round + p.round) % p.round : S[id]; }).join() + S.$; }
   solve(S0 = this.S, goal = this.box.open, cap = 60000) {                                    // the shortest way to open it from here
     const Q = [{ S: S0 }], seen = new Set([this.key(S0)]); if (goal(S0)) return [];
     for (let i = 0; i < Q.length && Q.length < cap; i++) for (const a of this.acts(Q[i].S)) {

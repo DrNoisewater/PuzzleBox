@@ -1,10 +1,10 @@
 # Puzzle Box
 
-A box of calm, beautiful puzzles for phones and computers. It holds jigsaws you play in 3D, famous buildings you put together piece by piece, and puzzle boxes you turn, shake, knock on and open.
+A box of calm, beautiful puzzles for phones and computers. It holds jigsaws you play in 3D, famous buildings, a globe, a train and more that you put together piece by piece, and puzzle boxes you turn, shake, knock on and open.
 
 ![The home page, a jigsaw, a castle being built, and the canal houses at night](docs/snug.jpg)
 
-87 paintings in ten sets, from 12 to 500 pieces. Seventeen buildings and monuments, each in three sizes. Nine puzzle boxes, from gentle to very hard. Your own photos too.
+87 paintings in ten sets, from 12 to 500 pieces. Twenty-one 3D puzzles, from the Eiffel Tower to a steam train, each in three sizes. Fourteen puzzle boxes, from gentle to very hard. Your own photos too.
 
 ## Play it
 
@@ -21,7 +21,8 @@ Open this repo in Claude Code and ask in plain words. `CLAUDE.md` and the skills
 | --- | --- |
 | "Add this painting" and attach the picture | Trims it, makes its 3D depth, names its parts, puts it in a set |
 | "Add a windmill" | Designs a new building from a working template and checks that every piece can be reached |
-| "Add a puzzle box" | Designs one from a real box, and proves it can be opened and nobody can get stuck |
+| "Add a 3D puzzle of a rocket" | The same for things that are not buildings: a train, a ship, an animal |
+| "Add a puzzle box" | Designs one from a real box or an idea of our own, and proves it can be opened and nobody can get stuck |
 | "Check everything" | Checks every puzzle, then plays the real game in a browser |
 | "Release it" | Sends only what changed to the live game |
 
