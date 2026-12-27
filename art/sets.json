@@ -26,5 +26,17 @@
 {
 "id": "streets",
 "name": "City streets"
+},
+{
+"id": "wonders",
+"name": "Wonders of the world"
+},
+{
+"id": "wild",
+"name": "Wild things"
+},
+{
+"id": "bold",
+"name": "Bold and bright"
 }
 ]
