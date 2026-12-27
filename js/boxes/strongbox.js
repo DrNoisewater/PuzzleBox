@@ -10,8 +10,8 @@ const art = {
   rivet: K => K.lathe([[0, 0], [.15, 0], [.13, .08], [0, .13]], K.metal('copper'), { at: [1.3, TOP + .02, 0] }),
   strap: K => K.slab(2, .09, .55, K.metal('iron'), { at: [0, TOP + .05, 0] }),
   lock: K => K.lathe([[0, 0], [.27, 0], [.25, .03], [0, .03]], K.metal('dark'), { at: LOCK }),
-  // bolts: twelve rods under the lid, each made in its own group with userData.out = [x, z], the way it slides when it is locked
-  bolts: K => K.group(...[-1, 0, 1].flatMap(i => [[i * 1.8, 0, 1], [i * 1.8, 0, -1]]).concat([-1, 0, 1].flatMap(i => [[1, i, 0], [-1, i, 0]])).map(([a, b, c]) => { const m = K.slab(c ? .24 : .5, .14, c ? .5 : .24, K.metal('steel'), { at: c ? [a, RIM + .05, c * 1.6] : [a * 2.5, RIM + .05, b * 1.1] }), g = K.group(m); g.userData.out = c ? [0, c] : [a, 0]; return g; })),
+  // bolts: twelve rods under the lid, each made in its own group with userData.out = [x, z], the way it slides when it is locked. The last one, front right, is the stubborn one
+  bolts: K => K.group(...[-1, 0, 1].flatMap(i => [[i * 1.8, 0, 1], [i * 1.8, 0, -1]]).concat([-1, 0, 1].flatMap(i => [[-1, i, 0], [1, i, 0]])).map(([a, b, c]) => { const m = K.slab(c ? .24 : .5, .14, c ? .5 : .24, K.metal('steel'), { at: c ? [a, RIM + .05, c * 1.6] : [a * 2.5, RIM + .05, b * 1.1] }), g = K.group(m); g.userData.out = c ? [0, c] : [a, 0]; return g; })),
   lid: K => K.slab(BW, TOP - RIM, 3.9, K.plain('#3b4a3f', { rough: .6 }), { at: [0, (TOP + RIM) / 2, 0] }),
   body: K => K.group(K.slab(BW, .2, 3.9, K.plain('#2f3a33'), { at: [0, -2, 0] }), ...[-1, 1].map(s => K.slab(BW, 3.2, .2, K.plain('#3b4a3f'), { at: [0, -.45, s * 1.85] })), ...[-1, 1].map(s => K.slab(.2, 3.2, 3.7, K.plain('#3b4a3f'), { at: [s * (BW / 2 - .1), -.45, 0] }))),
 };
