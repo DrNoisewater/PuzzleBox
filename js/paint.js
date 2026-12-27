@@ -3,7 +3,7 @@
 import * as THREE from 'three';
 export { round, poly, rect, outline } from './solid.js';
 
-export const TAU = Math.PI * 2, GOLD = '#f00', GLOW = '#0f0', NONE = '#000';
+export const TAU = Math.PI * 2, GOLD = '#f00', GLOW = '#0f0', NONE = '#000', CARVED = '#00f';   // CARVED: the shape has its own relief, so the paint adds none
 // ---- painting helpers (c: colours, m: what is metal or lights up at night) ----
 export const box = (P, x, y, w, h, col, mat = NONE) => { P.c.fillStyle = col; P.c.fillRect(x, y, w, h); P.m.fillStyle = mat; P.m.fillRect(x, y, w, h); };
 export const shape = (P, f, col, mat = NONE) => { for (const [g, k] of [[P.c, col], [P.m, mat]]) { if (!k) continue; g.beginPath(); f(g); g.fillStyle = k; g.fill(); } };

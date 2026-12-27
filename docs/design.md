@@ -226,7 +226,7 @@ The levels work a little differently here. Pieces never need turning, and the le
 | St. Basil’s Cathedral | 79, 116 or 187 | Snow |
 | The Leaning Tower of Pisa | 40, 64 or 100 | Blossom petals |
 | The Eiffel Tower | 60, 104 or 150 | Drifting lights |
-| The Statue of Liberty | 50, 84 or 138 | The torch sweeps round |
+| The Statue of Liberty | 50, 83 or 135 | The torch sweeps round |
 | The swan castle | 79, 118 or 189 | Snow |
 | Notre-Dame | 82, 132 or 186 | Blossom petals |
 | The Colosseum | 64, 108 or 180 | Blossom petals |
