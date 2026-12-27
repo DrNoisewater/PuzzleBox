@@ -43,6 +43,13 @@ window.bdo=async a=>{ const S=B.S,p=B.box.parts[a.id],Q=B.q.constructor,V=B.v.ca
   if(a.do=='move'||a.do=='dial'){const s=a.s||Math.sign(a.to-S[a.id]); if(a.do=='move'&&!B.w.can(a.id,s)) return 'it will not move'; S[a.id]=a.to; B.onNotch(a.id,s); bstep(.8);} else if(a.do=='press'){B.press(a.id); bstep(.8);} else if(a.do=='take'){B.take(a.id); bstep(.2);} else if(a.do=='use'){B.use(a.id,{id:p.fits}); bstep(.3);}
   else if(a.do=='tip'){B.want=new Q().setFromUnitVectors(new V(...D[a.to]),new V(0,-1,0)); B.held=false; bstep(3.5);} else if(a.do=='spin'){B.setDown(); bstep(1.5); B.spin=19; bstep(3);} else if(a.do=='shake'){B.shake(); await new Promise(r=>setTimeout(r,1100)); bstep(1.5);}
   else if(a.do=='roll'){[B.sim[a.id].x,B.sim[a.id].y]=p.ball.xy(a.to); S[a.id]=a.to; B.changed({do:'rolled',id:a.id,to:a.to}); bstep(.1);} const got=B.w.key(S); return a.do=='roll'||B.done||got==want?'':`wanted ${want}, got ${got}`; }; 0"""
+def finished(g, id):
+    """The finish screen has five seconds to come up. If it doesn't, say which box it was and what the page was doing."""
+    a = time.time()
+    try: g.wait_for_function("!document.getElementById('bxW').hidden", timeout=5000)
+    except Exception as e:
+        was = time.time() - a; now = g.evaluate("[B.done,B.running,B.reduced,document.hidden,document.getElementById('bxW').hidden]"); frame = g.evaluate("new Promise(r=>{const a=performance.now();requestAnimationFrame(()=>r(Math.round(performance.now()-a)));setTimeout(()=>r('none in 20 s'),20000)})")
+        raise AssertionError(f'{id}: no finish screen after {was:.1f} s. done, running, calm, page hidden, screen hidden: {now}. The next frame took: {frame} ms. {str(e)[:80]}. Errors: {g.errors}')
 def boxes(p):
     """Open every puzzle box the way the solver would, with the real physics, leaving and coming back halfway. BOX=marble does just one."""
     b, g = start(p); ids = g.evaluate("[...document.querySelectorAll('#boxes [data-x]')].map(q=>q.dataset.x)"); ok(len(ids) >= 5, 'puzzle boxes are missing from the home page')
@@ -54,7 +61,7 @@ def boxes(p):
     for id in ids:
         enter(id, True); L = g.evaluate('B.w.solve()'); ok(L, f'{id}: no way in'); follow(id, L[:len(L) // 2])
         held = "(()=>JSON.stringify([B.got.size,...B.w.ids.filter(i=>!B.box.parts[i].loose&&!B.box.parts[i].ball).map(i=>B.S[i])]))()"; was = g.evaluate(held); leave(); enter(id, False); ok(g.evaluate(held) == was, f'{id}: leaving and coming back changed it')
-        L = g.evaluate('B.w.solve()'); ok(L, f'{id}: no way in after coming back'); follow(id, L); r = g.evaluate("[!!B.save.done,B.got.size,B.box.marks.length,B.save.pts]"); ok(r[0] and r[1] == r[2] and r[3] > 0, f'{id}: opening it did not finish it: {r}'); g.evaluate('bstep(2)'); g.wait_for_function("!document.getElementById('bxW').hidden", timeout=5000); clean(g); leave()
+        L = g.evaluate('B.w.solve()'); ok(L, f'{id}: no way in after coming back'); follow(id, L); r = g.evaluate("[!!B.save.done,B.got.size,B.box.marks.length,B.save.pts]"); ok(r[0] and r[1] == r[2] and r[3] > 0, f'{id}: opening it did not finish it: {r}'); g.evaluate('bstep(2)'); finished(g, id); clean(g); leave()
     b.close()
 def resting(p):
     """In 3D, a piece dropped off the building or in the wrong place waits on the screen."""

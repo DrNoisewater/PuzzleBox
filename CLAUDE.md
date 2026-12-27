@@ -10,7 +10,7 @@ A casual 3D puzzle game. Phones come first, computers matter just as much. `docs
 - One test: `python3 dev/tests/game.py jigsaw` (cuts, solids, home, secrets, jigsaw, resting, switching, boxes, buildings, layouts)
 - Puzzle boxes: `node dev/boxes.mjs` solves every one and finds dead ends in seconds (needs Node)
 - Slow phone: `SNUG_SLOW=4 python3 dev/tests/game.py jigsaw resting switching` plays them at a quarter of the speed.
-- GitHub runs the same checks on every push to `main` (about 13 minutes). Its pictures are attached to the run.
+- GitHub runs the same checks on every pull request and every push to `main`, in three parts side by side. Each part's pictures are attached to the run.
 - Pictures from every tool land in `dev/out/`. Open them and look. Passing tests don't mean it looks good.
 
 ## Where things are
