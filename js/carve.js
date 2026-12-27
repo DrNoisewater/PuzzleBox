@@ -29,9 +29,9 @@ export class Workshop {
   glass(tint = '#eaf6ff', a = .16) { return this.once('glass' + tint + a, () => { const m = this.keep(new THREE.MeshPhysicalMaterial({ color: tint, roughness: .05, metalness: 0, transparent: true, opacity: a, clearcoat: 1, clearcoatRoughness: .04, envMapIntensity: 1.6, depthWrite: false })); m.userData.clear = 1; return m; }); }
   jewel(color) { return this.once('jewel' + color, () => this.keep(new THREE.MeshPhysicalMaterial({ color, roughness: .06, metalness: .1, clearcoat: 1, clearcoatRoughness: .03, emissive: color, emissiveIntensity: .22, envMapIntensity: 1.8 }))); }
   // a painted face, w by h in box units. draw(g) uses the same units, 0,0 in the middle and y up.
-  // gloss 0 to 1; relief > 0 makes dark lines look carved; metal(g) paints white wherever the face is metal.
-  paint(w, h, draw, { gloss = .55, relief = 0, metal, px = 190, base } = {}) {
-    const s = Math.min(px, 1500 / Math.max(w, h)), mk = d => { const c = document.createElement('canvas'); c.width = Math.max(8, Math.round(w * s)); c.height = Math.max(8, Math.round(h * s)); const g = c.getContext('2d'); g.setTransform(c.width / w, 0, 0, -c.height / h, c.width / 2, c.height / 2); g.lineJoin = g.lineCap = 'round'; d(g); return c; };
+  // max: the longest side in pixels. gloss 0 to 1; relief > 0 makes dark lines look carved; metal(g) paints white wherever the face is metal.
+  paint(w, h, draw, { gloss = .55, relief = 0, metal, px = 190, base, max = 1500 } = {}) {
+    const s = Math.min(px, max / Math.max(w, h)), mk = d => { const c = document.createElement('canvas'); c.width = Math.max(8, Math.round(w * s)); c.height = Math.max(8, Math.round(h * s)); const g = c.getContext('2d'); g.setTransform(c.width / w, 0, 0, -c.height / h, c.width / 2, c.height / 2); g.lineJoin = g.lineCap = 'round'; d(g); return c; };
     const tex = (c, srgb) => { const t = this.keep(new THREE.CanvasTexture(c)); if (srgb) t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = this.max; t.repeat.set(1 / w, 1 / h); t.offset.set(.5, .5); return t; };
     const c = mk(g => { if (base) { g.fillStyle = base; g.fillRect(-w / 2, -h / 2, w, h); } draw(g, w, h); }), map = tex(c, true), o = { map, roughness: .66 - gloss * .34, clearcoat: gloss * .8, clearcoatRoughness: .25, envMapIntensity: 1 };
     if (relief) { o.bumpMap = map; o.bumpScale = relief; } if (metal) { const t = tex(mk(g => { g.fillStyle = '#000'; g.fillRect(-w / 2, -h / 2, w, h); metal(g, w, h); })); o.metalnessMap = t; o.metalness = 1; }
