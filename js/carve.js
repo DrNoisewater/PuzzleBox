@@ -60,7 +60,11 @@ export class Workshop {
   }
   rect(w, h, x = 0, y = 0, r = 0) { if (!r) return [[x - w / 2, y - h / 2], [x + w / 2, y - h / 2], [x + w / 2, y + h / 2], [x - w / 2, y + h / 2]]; const L = []; for (const [cx, cy, a] of [[1, 1, 0], [-1, 1, 1], [-1, -1, 2], [1, -1, 3]]) for (let k = 0; k <= 6; k++) { const t = (a + k / 6) * Math.PI / 2; L.push([x + cx * (w / 2 - r) + Math.cos(t) * r, y + cy * (h / 2 - r) + Math.sin(t) * r]); } return L; }
   // turned on a lathe: [[radius, height], ...] from bottom to top, round the up axis
-  lathe(prof, mat, { at, seg = 48 } = {}) { const g = new THREE.LatheGeometry(prof.map(p => V2(Math.max(p[0], .0001), p[1])), seg); return this.mesh(g, mat, at); }
+  // wrap: a painted or wooden skin in box units. 0,0 is the front, halfway along the profile; x runs right round (2 pi times the widest radius, or times `wrap`), y follows the profile
+  lathe(prof, mat, { at, seg = 48, wrap } = {}) {
+    const P = prof.map(p => V2(Math.max(p[0], .0001), p[1])), g = new THREE.LatheGeometry(P, seg, wrap ? -Math.PI : 0); if (wrap) { const w = TAU * (wrap === true ? Math.max(...P.map(p => p.x)) : wrap), d = [0]; for (let i = 1; i < P.length; i++) d.push(d[i - 1] + P[i].distanceTo(P[i - 1])); const u = g.attributes.uv; for (let i = 0, k = 0; i <= seg; i++) for (let j = 0; j < P.length; j++, k++) u.setXY(k, (i / seg - .5) * w, d[j] - d.at(-1) / 2); }
+    return this.mesh(g, mat, at);
+  }
   rod(r, h, mat, { at, soft = Math.min(.04, r * .3), seg = 40 } = {}) { const a = h / 2; return this.lathe([[0, -a], [r - soft, -a], [r - soft * .3, -a + soft * .3], [r, -a + soft], [r, a - soft], [r - soft * .3, a - soft * .3], [r - soft, a], [0, a]], mat, { at, seg }); }     // a cylinder standing up
   ball(r, mat, at) { return this.mesh(new THREE.SphereGeometry(r, 32, 24), mat, at); }
   hoop(R, r, mat, at) { return this.mesh(new THREE.TorusGeometry(R, r, 14, 56), mat, at); }                    // a ring facing front

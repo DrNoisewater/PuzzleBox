@@ -27,7 +27,7 @@ export class BoxView {
   }
   setMat(hex) { this.table.material.color.set(hex); this.dirty = true; }
   setBox(box) {
-    this.clear(); this.box = box; const K = this.K = new Workshop(this.tex, this.r); this.P = {}; this.hits = []; this.size = box.size; const own = (m, id) => { m.traverse(o => { if (o.isMesh) { o.userData.id = id; if (id === 'body' || !box.parts[id].loose && !box.parts[id].ball) this.hits.push(o); } }); return m; };
+    this.clear(); this.box = box; const K = this.K = new Workshop(this.tex, this.r); this.P = {}; this.hits = []; this.size = box.fit || box.size; const own = (m, id) => { m.traverse(o => { if (o.isMesh) { o.userData.id = id; if (id === 'body' || !box.parts[id].loose && !box.parts[id].ball) this.hits.push(o); } }); return m; };
     this.root.add(own(box.body(K), 'body')); const ids = Object.keys(box.parts), make = id => {
       if (this.P[id]) return this.P[id]; const p = box.parts[id], out = new THREE.Group(), inn = new THREE.Group(); (p.on ? make(p.on).inn : this.root).add(out); out.add(inn); const q = this.P[id] = { p, out, inn, v: 0 }; if (p.turn && p.pivot) { q.at = V(...p.pivot); inn.position.copy(q.at).negate(); } const m = p.mesh?.(K); if (m) { inn.add(own(m, id)); q.m = m; } if (p.item && p.used) { q.u = own(p.used(K), id); q.u.visible = false; (p.fits ? make(p.fits).inn : this.root).add(q.u); }
       return q;
@@ -35,7 +35,7 @@ export class BoxView {
     for (const id of ids) { const q = this.P[id], b = new THREE.Box3(); if (q.m) b.setFromObject(q.m); q.mid = b.isEmpty() ? V() : b.getCenter(V()); q.mid = this.root.worldToLocal(q.mid); q.span = b.isEmpty() ? 1 : b.getSize(V()).length(); }
     this.dirty = true;
   }
-  clear() { if (!this.K) return; this.shine([]); for (const o of [...this.root.children]) if (![this.arrow, this.arc, this.ring, this.heart].includes(o)) this.root.remove(o); this.K.dispose(); this.K = null; this.box = null; this.hits = []; }
+  clear() { if (!this.K) return; this.shine([]); for (const o of [...this.root.children]) if (![this.arrow, this.arc, this.ring, this.heart].includes(o)) this.root.remove(o); this.root.position.set(0, 0, 0); this.roomK = 0; this.K.dispose(); this.K = null; this.box = null; this.hits = []; }
   pose(id, v, S) {                                      // put a part at notch v
     const q = this.P[id], p = q.p, by = p.by ?? 1; q.v = v; if (p.place) return p.place(q.out, v, S, THREE);
     const a = p.slide || p.loose || p.press; if (a) q.out.position.set(a[0] * by * v, a[1] * by * v, a[2] * by * v); else if (p.turn) { q.out.position.copy(q.at || V()); q.out.quaternion.setFromAxisAngle(V(...p.turn), (p.round ? TAU / p.round : by) * v); }
@@ -46,6 +46,9 @@ export class BoxView {
     if (!this.w || !this.box) return; const top = this.pad?.[0] ?? 60, low = this.pad?.[1] ?? 150, free = this.H - top - low, W = Math.min(this.w * .95, this.w > 900 ? this.w * .6 : 1e4), [bw, bh, bd] = this.size, flat = Math.hypot(bw, bd), tall = bh * Math.cos(PITCH) + flat * Math.sin(PITCH) * .8; this.fit = Math.min(W / (flat * 1.02), free / (tall * 1.16)); const ppu = this.ppu = this.fit * this.zoom, d = this.dist = this.H / (2 * Math.tan(FOV * Math.PI / 360) * ppu), c = this.cam, y = bh * .5; this.cy = y;
     c.aspect = this.w / this.H; c.near = Math.max(.3, d * .15); c.far = d * 3 + 120; c.setViewOffset(this.w, this.H, -this.ox, -this.oy - (top - low) / 2, this.w, this.H); c.position.set(0, y + d * Math.sin(PITCH), d * Math.cos(PITCH)); c.lookAt(0, y, 0); c.updateMatrixWorld(); this.scene.fog.near = d + this.R * 2; this.scene.fog.far = d + this.R * 9 + 14;
     const l = this.light, s = l.shadow.camera, R = this.R * 1.9 + 1; l.target.position.set(0, y, 0); l.position.set(-13, 24, 19); l.target.updateMatrixWorld(); s.left = s.bottom = -R; s.right = s.top = R; s.near = 1; s.far = 70; s.updateProjectionMatrix(); l.shadow.radius = 3.2; this.sparks.material.uniforms.uPx.value = ppu * this.dpr; this.dirty = true;
+  }
+  roomFor(k, size, mid, dt, busy) {                      // step back when a box grows as it opens (a long drawer, a raised lid). k: 0 shut, 1 open. For a box's `live`
+    const was = this.roomK || 0; if (busy || Math.abs(k - was) < .002) return false; const n = this.roomK = was + (k - was) * (1 - Math.exp(-dt * 6)), a = this.box.fit || this.box.size; this.size = a.map((q, i) => q + (size[i] - q) * n); this.root.position.set(...mid.map(q => -q * n)); this.aim(); return true;
   }
   ndc(x, y) { return new THREE.Vector2(x / this.w * 2 - 1, 1 - y / this.H * 2); }
   hit(x, y) { this.rayer.setFromCamera(this.ndc(x, y), this.cam); const h = this.rayer.intersectObjects(this.hits, false).find(q => { for (let o = q.object; o; o = o.parent) if (!o.visible) return false; return true; }); return h ? { id: h.object.userData.id, p: h.point, n: h.face.normal.clone().transformDirection(h.object.matrixWorld), d: h.distance } : null; }
