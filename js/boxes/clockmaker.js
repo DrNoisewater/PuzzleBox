@@ -40,7 +40,7 @@ const column = (s, more) => ({
 });
 
 export default {
-  id: 'clockmaker', name: 'The clockmaker’s cabinet', tier: 9, level: 'It took years to build. Take your time.', size: [W, H, D], yaw: -.42, heart: [0, 3.75, -.25],
+  id: 'clockmaker', name: 'The clockmaker’s cabinet', tier: 9, level: 'It took years to build. Take your time.', size: [W, H, D], rise: 1.7, yaw: -.42, heart: [0, 3.75, -.25],
   real: 'In 1779 the German cabinetmaker David Roentgen and the clockmaker Peter Kinzing built a cabinet for the King of Prussia that people still travel to see. Turn a key and doors fly open, columns slide and music plays. This one is smaller, and it isn’t going to help you.',
   inside: 'The whole sky, in brass. The sun in the middle, the planets on their arms, and a tune the clockmaker wrote for whoever got this far.',
   uses: ['slide', 'twist', 'press', 'use', 'tilt', 'knock', 'shake'], teach: ['turn', 'feel', 'twist'],
