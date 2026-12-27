@@ -18,7 +18,7 @@ const pine = (K, g, c, x, y, k) => { g.save(); g.translate(x, y); g.scale(k, k);
 const edge = (K, g, w, h, c) => { K.poly(g, K.rect(w - .12, h - .12, 0, 0, .06), null, c.au, .035); K.poly(g, K.rect(w - .24, h - .24, 0, 0, .04), null, c.au, .012); };
 export default {
   id: 'patient', name: 'The box of five moons', tier: 6, level: 'One step back, two steps on', size: [W, H, D], yaw: -.35, heart: [0, DY + .9, F + .9],
-  real: 'This one works like the Chinese rings, a puzzle people have been taking apart for at least five hundred years. Each piece is held by the ones before it, so you often have to undo a step to get further. Computers count with the same pattern, called the Gray code.',
+  real: 'This one works like the Chinese rings, a puzzle people have been taking apart for about five hundred years, maybe longer. Each piece is held by the ones before it, so you often have to undo a step to get further. Engineers use the same pattern of steps too, and call it the Gray code.',
   inside: 'A jade rabbit and three mooncakes. Look at a full moon long enough and you may see the rabbit there too.',
   uses: ['slide'], teach: ['slide', 'feel'],
   parts: {

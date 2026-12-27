@@ -211,7 +211,7 @@ export class BoxGame {
       if (!this.running || !this.ptr.has(e.pointerId)) return; const [x, y] = xy(e); this.ptr.set(e.pointerId, [x, y]);
       if (this.pin && this.ptr.size === 2) { const [a, b] = [...this.ptr.values()], d = Math.hypot(a[0] - b[0], a[1] - b[1]), an = Math.atan2(b[1] - a[1], b[0] - a[0]), m = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2]; let r = an - this.pin.a; r -= Math.round(r / TAU) * TAU; this.zoomAt(...m, d / this.pin.d); if (this.v.zoom > 1.05) { this.v.ox += m[0] - this.pin.m[0]; this.v.oy += m[1] - this.pin.m[1]; this.bound(); this.v.aim(); } else this.turnBy(m[0] - this.pin.m[0], m[1] - this.pin.m[1]); this.turnBy(0, 0, -r * .9); this.pin.d = d; this.pin.a = an; this.pin.m = m; return; }
       const a = this.act; if (!a) return; if (!a.mode) {
-        const dx = x - a.x0, dy = y - a.y0, l = Math.hypot(dx, dy); if (l < (a.touch ? 8 : 4)) return; const p = a.h && this.box.parts[a.h.id]; a.mode = this.tilt ? 'tilt' : 'turn';
+        const dx = x - a.x0, dy = y - a.y0, l = Math.hypot(dx, dy); if (l < (a.touch ? 8 : 4)) return; const p = a.h && !(this.tilt && this.box.steer?.(this.S)) && this.box.parts[a.h.id]; a.mode = this.tilt ? 'tilt' : 'turn';       // steer(S): Tilt is steering a ball, so a drag over a lid leans the box and doesn't move the lid
         if (p && (p.slide || p.turn)) { const g = this.grab(a.h, a.x0, a.y0); if (!g.d || p.turn || Math.abs(dx * g.d[0] + dy * g.d[1]) / l > .5) { Object.assign(a, g, { mode: 'part', h: a.h, x0: a.x0 }); this.ui.busy(true); sound.slip(p.of); this.ui.tip(p.turn ? 'twist' : 'slide'); } }
         if (a.mode === 'turn' && p?.press) this.v.pose(a.h.id, 0, this.S); a.lx = x; a.ly = y;
       }

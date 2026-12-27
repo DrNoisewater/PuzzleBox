@@ -64,7 +64,7 @@ export class Works {
       else if (p.item) { if (S[id] === 0 && p.found(S)) A.push({ do: 'take', id }); if (S[id] === 1 && p.fits && (!p.when || p.when(S))) A.push({ do: 'use', id }); }
       else if (p.ball && this.rolls(id, S)) for (const [x, y] of ROLL) if (p.ball.open(S[id], x, y)) A.push({ do: 'roll', id, to: S[id] + x + y * p.ball.W, dir: [x, y] });
     }
-    for (const d in DIRS) if (d !== S.$) A.push({ do: 'tip', to: d });
+    for (const d in DIRS) if (d !== S.$ && (!this.box.flat || d === 'down')) A.push({ do: 'tip', to: d });          // flat: a box steered by leaning it. Hints keep it the right way up
     if (S.$ === 'down' && this.ids.some(id => this.parts[id].flung)) A.push({ do: 'spin' });
     if (this.box.jolt) A.push({ do: 'shake' });
     return A;

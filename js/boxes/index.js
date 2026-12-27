@@ -6,8 +6,9 @@ import essaouira from './essaouira.js';
 import scholar from './scholar.js';
 import patient from './patient.js';
 import spinner from './spinner.js';
+import labyrinth from './labyrinth.js';
 import clockmaker from './clockmaker.js';
 import { FINDS } from './secret-finds.js';
 
-export const BOXES = [keepsake, marble, hakone, essaouira, scholar, patient, spinner, clockmaker];
+export const BOXES = [keepsake, marble, hakone, essaouira, scholar, patient, spinner, labyrinth, clockmaker];
 for (const b of BOXES) { const f = FINDS[b.id]; if (!f) continue; Object.assign(b.parts, f.parts); b.hidden = f; f.tweak?.(b); const { body, then } = b; if (f.then) b.then = (S, a) => { then?.call(b, S, a); f.then(S, a); }; if (f.body) b.body = K => K.group(body.call(b, K), f.body(K)); }
