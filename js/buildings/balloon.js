@@ -305,7 +305,7 @@ function decor() {
 }
 
 export default {
-  id: 'balloon', name: 'The first balloon', where: 'Paris, November 21, 1783', wide: 11, tall: 13, base: 5.3, sizes: [58, 100, 172], level: 'Bigger', cover: { bg: '#e9b184', yaw: .3, pitch: -.17, zoom: .945, y: .42 },
+  id: 'balloon', name: 'The first balloon', where: 'Paris, November 21, 1783', wide: 11, tall: 13, base: 5.3, sizes: [58, 100, 172], level: 'Bigger', cover: { bg: '#e9b184', yaw: .3, pitch: -.17, zoom: .89, y: .4 },
   groups: ['The crown', 'The zodiac', 'The golden suns', 'The red drapes', 'The skirt', 'The gallery', 'The launch stage'],
   parts: [
     band(0, 9.75, 11.2, ['#4f8ad4', '#2a62b8'], crownPaint, { minC: 6, tip: [0, 11.28, 0], size: 1 }),

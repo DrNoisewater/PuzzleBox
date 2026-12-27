@@ -310,7 +310,7 @@ function decor() {
 }
 
 export default {
-  id: 'globe', name: 'The explorer’s globe', where: 'A mapmaker’s shop, about 1700', wide: 9.6, tall: 9.6, base: 4.6, sizes: [56, 96, 164], level: 'Bigger', cover: { bg: '#8fb6ab', yaw: .3, pitch: -.27, zoom: .99, y: .465 },
+  id: 'globe', name: 'The explorer’s globe', where: 'A mapmaker’s shop, about 1700', wide: 9.6, tall: 9.6, base: 4.6, sizes: [56, 96, 164], level: 'Bigger', cover: { bg: '#8fb6ab', yaw: .3, pitch: -.27, zoom: .92, y: .445 },
   groups: ['The far north', 'The northern lands', 'The warm middle', 'The southern seas', 'The far south', 'The month ring', 'The stand'],
   parts: [
     band(0, 54, 80, { minC: 5, tip: tilt(0, CY + R + .12, 0), size: 1 }),
