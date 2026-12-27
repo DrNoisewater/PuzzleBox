@@ -37,6 +37,22 @@ def buildings(p):
     for id in [k for k in re_ids() if k != 'secret3']:
         b, g = start(p); play(g, building(g, id), wait=1500); g.evaluate("G.shut(true); step(1); for(let i=0;i<G.n-1;i++) put(i); step(3)"); r = g.evaluate(info); ok(r['placed'] == g.evaluate('G.n') - 1, f'{id}: only {r["placed"]} pieces went in'); g.evaluate("put(G.n-1); step(13)"); g.wait_for_timeout(400); r = g.evaluate(info); ok(r['done'] and g.evaluate("G.v.night>.9&&!document.getElementById('win').hidden&&(!G.cut.model.spread||G.v.wideE===0)"), f'{id}: the ending did not play'); clean(g); shot(g, 'built-' + id); b.close()
     montage(['built-' + k for k in re_ids() if k != 'secret3'], 'buildings', 640)
+DRIVE = """
+window.B=snug.boxes.game; if(!B.__f){B.__f=B.frame.bind(B); B.frame=()=>{};} B.v.draw=()=>{B.v.dirty=false;}; window.BT=B.last=performance.now(); window.bstep=s=>{for(let i=0;i<s*30;i++){BT+=1000/30; B.__f(BT);}};
+window.bdo=async a=>{ const S=B.S,p=B.box.parts[a.id],Q=B.q.constructor,V=B.v.cam.position.constructor,want=B.w.key(B.w.after(S,a)),D={down:[0,-1,0],up:[0,1,0],left:[-1,0,0],right:[1,0,0],back:[0,0,-1],front:[0,0,1]};
+  if(a.do=='move'||a.do=='dial'){const s=Math.sign(a.to-S[a.id]); if(a.do=='move'&&!B.w.can(a.id,s)) return 'it will not move'; S[a.id]=a.to; B.onNotch(a.id,s); bstep(.8);} else if(a.do=='press'){B.press(a.id); bstep(.8);} else if(a.do=='take'){B.take(a.id); bstep(.2);} else if(a.do=='use'){B.use(a.id,{id:p.fits}); bstep(.3);}
+  else if(a.do=='tip'){B.want=new Q().setFromUnitVectors(new V(...D[a.to]),new V(0,-1,0)); B.held=false; bstep(3.5);} else if(a.do=='spin'){B.setDown(); bstep(1.5); B.spin=19; bstep(3);} else if(a.do=='shake'){B.shake(); await new Promise(r=>setTimeout(r,1100)); bstep(1.5);}
+  else if(a.do=='roll'){[B.sim[a.id].x,B.sim[a.id].y]=p.ball.xy(a.to); S[a.id]=a.to; B.changed({do:'rolled',id:a.id,to:a.to}); bstep(.1);} const got=B.w.key(S); return a.do=='roll'||got==want?'':`wanted ${want}, got ${got}`; }; 0"""
+def boxes(p):
+    """Open every puzzle box the way the solver would, with the real physics, leaving and coming back halfway."""
+    b, g = start(p); ids = g.evaluate("[...document.querySelectorAll('#boxes [data-x]')].map(q=>q.dataset.x)"); ok(len(ids) >= 5, 'puzzle boxes are missing from the home page'); go = "snug.boxes.game&&snug.boxes.game.running&&snug.boxes.game.box.id==="
+    for id in ids:
+        g.evaluate('i=>void snug.boxes.open(i,true)', id); g.wait_for_function(go + repr(id), timeout=30000); g.evaluate(DRIVE); g.evaluate('bstep(1)'); L = g.evaluate('B.w.solve()'); ok(L, f'{id}: no way in'); half = len(L) // 2
+        for k, a in enumerate(L):
+            if k == half: S = g.evaluate("(()=>{const q=[JSON.stringify(B.S),[...B.got].length]; snug.goHome(); return q})()"); g.evaluate('i=>void snug.boxes.open(i)', id); g.wait_for_function(go + repr(id), timeout=30000); g.evaluate(DRIVE); T = {'$': 'down'}; now = json.loads(g.evaluate('JSON.stringify(B.S)')); loose = g.evaluate("B.w.ids.filter(i=>B.box.parts[i].loose||B.box.parts[i].ball)"); ok(all(now[q] == v for q, v in json.loads(S[0]).items() if q != '$' and q not in loose) and g.evaluate('B.got.size') == S[1], f'{id}: leaving and coming back changed it'); L[k:] = g.evaluate('B.w.solve()') or []; break
+        for k in range(half, len(L)): r = g.evaluate('a=>bdo(a)', L[k]) if k >= half else ''; ok(not r, f'{id}: {L[k]["do"]} {L[k].get("id", "")}: {r}')
+        r = g.evaluate("[!!B.save.done,B.got.size,B.box.marks.length,B.save.pts]"); ok(r[0] and r[1] == r[2] and r[3] > 0, f'{id}: opening it did not finish it: {r}'); g.evaluate('bstep(2)'); g.wait_for_function("!document.getElementById('bxW').hidden", timeout=5000); clean(g); g.evaluate('snug.goHome()')
+    b.close()
 def resting(p):
     """In 3D, a piece dropped off the building or in the wrong place waits on the screen."""
     b, g = start(p); play(g, building(g, 'lighthouse'), wait=2200, freeze=False); f = Finger(g); st = "(()=>{const q=snug.game;return [q.placed(),q.bench.size,q.drawers[0].list.length]})()"; n = g.evaluate('snug.game.n')
@@ -55,7 +71,7 @@ def layouts(p):
         for s in ('painting', 'building'): b, g = start(p, **k); play(g, painting('harvesters') if s == 'painting' else building(g, 'st-basils', 1), wait=1500); g.evaluate("for(let i=0;i<G.n;i+=2) (G.solid?put:place)(i); step(6)"); N.append(shot(g, f'{n}-{s}') and f'{n}-{s}'); clean(g); b.close()
     montage(N, 'layouts', 560)
 def re_ids(): import building as B; return B.ids()
-ALL = [cuts, solids, home, secrets, jigsaw, resting, switching, buildings, layouts]
+ALL = [cuts, solids, home, secrets, jigsaw, resting, switching, boxes, buildings, layouts]
 def run(names=()):
     bad = 0
     with sync_playwright() as p:

@@ -3,7 +3,8 @@ import keepsake from './keepsake.js';
 import marble from './marble.js';
 import hakone from './hakone.js';
 import essaouira from './essaouira.js';
+import clockmaker from './clockmaker.js';
 import { FINDS } from './secret-finds.js';
 
-export const BOXES = [keepsake, marble, hakone, essaouira];
-for (const b of BOXES) { const f = FINDS[b.id]; if (!f) continue; Object.assign(b.parts, f.parts); b.hidden = f; if (f.body) { const was = b.body; b.body = K => K.group(was(K), f.body(K)); } }
+export const BOXES = [keepsake, marble, hakone, essaouira, clockmaker];
+for (const b of BOXES) { const f = FINDS[b.id]; if (!f) continue; Object.assign(b.parts, f.parts); b.hidden = f; f.tweak?.(b); const { body, then } = b; if (f.then) b.then = (S, a) => { then?.call(b, S, a); f.then(S, a); }; if (f.body) b.body = K => K.group(body.call(b, K), f.body(K)); }

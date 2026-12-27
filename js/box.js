@@ -60,7 +60,7 @@ export class BoxView {
 }
 
 export class BoxGame {
-  constructor(view, ui, el) { this.v = view; this.ui = ui; this.el = el; this.box3d = true; this.running = false; this.last = 0; this.ptr = new Map(); this.reduced = matchMedia('(prefers-reduced-motion:reduce)').matches; this.input(); const f = t => { requestAnimationFrame(f); this.frame(t); }; requestAnimationFrame(f); }
+  constructor(view, ui, el) { this.v = view; this.ui = ui; this.el = el; this.box3d = true; this.snd = sound; this.running = false; this.last = 0; this.ptr = new Map(); this.reduced = matchMedia('(prefers-reduced-motion:reduce)').matches; this.input(); const f = t => { requestAnimationFrame(f); this.frame(t); }; requestAnimationFrame(f); }
   load(save, box) {
     this.save = save; this.box = box; const s = save.state || {}; this.w = new Works(box, s.S); this.S = this.w.S; this.w.fall(this.S, DIRS.down); this.S.$ = 'down'; save.pts ||= 0; save.tally ||= {}; save.hl ??= HINTS; this.got = new Set(s.got || []); this.moves = s.moves || 0; this.spoiled = !!s.spoiled; this.hintAt = null;
     this.v.setBox(box); this.q = about(0, 1, 0, box.yaw ?? -.5); this.base = null; this.want = null; this.spin = 0; this.lift = 0; this.held = false; this.shakeT = 0; this.lean = [0, 0]; this.leanTo = [0, 0]; this.tilt = false; this.act = null; this.sel = null; this.demo = null; this.gT = 0; this.feelT = 0; this.capT = 0; this.busyT = 0; this.sim = {}; this.wob = {}; this.quiet = 1.2; this.over = []; this.ringT = 1; this.glare = save.done ? 1 : 0; this.sparkT = 9;
@@ -167,7 +167,7 @@ export class BoxGame {
     for (const i of [0, 1]) if (Math.abs(this.leanTo[i] - this.lean[i]) > .0005) { this.lean[i] += (this.leanTo[i] - this.lean[i]) * (1 - Math.exp(-dt * 13)); on = true; } else this.lean[i] = this.leanTo[i];
     const lift = this.held || this.lean[0] || this.lean[1] ? .55 : 0; if (Math.abs(lift - this.lift) > .002) { this.lift += (lift - this.lift) * ease; on = true; } if (this.shakeT > 0) { this.shakeT -= dt; on = true; } this.turnIt();
     // what is loose inside
-    const down = this.down(); let rolling = 0; for (const id in this.sim) { const p = this.box.parts[id], s = this.sim[id]; if (p.ball) { rolling = Math.max(rolling, this.roll(id, p, s, down, dt)); if (s.on) on = true; continue; }
+    const down = this.down(); S.$ = nearestDir(down); let rolling = 0; for (const id in this.sim) { const p = this.box.parts[id], s = this.sim[id]; if (p.ball) { rolling = Math.max(rolling, this.roll(id, p, s, down, dt)); if (s.on) on = true; continue; }
       const by = p.by ?? 1, [lo, hi] = this.w.range(id), g = this.w.pull(p, down, S); if (Math.abs(S[id] - s.x) > .6 && Math.abs(s.v) < .01) { s.x += (S[id] - s.x) * .3; on = true; } if (Math.abs(g) > .17 && (g > 0 ? s.x < hi : s.x > lo)) s.v += g * 26 / by * dt; else s.v *= Math.exp(-dt * 9); if (Math.abs(s.v) < .002 && Math.abs(s.x - Math.round(s.x)) < .002) { s.x = Math.round(s.x); continue; } const was = s.x; s.x += s.v * dt; if (Math.abs(g) <= .17 && Math.abs(s.v) < .5) s.x += (S[id] - s.x) * ease; on = true; const end = s.x >= hi ? hi : s.x <= lo ? lo : null; if (end != null) { const f = Math.abs(s.v) * by; s.x = end; s.v = -s.v * .22; if (Math.abs(s.v) * by < .5) s.v = 0; if (f > 1.1 && Math.abs(was - end) > .001) this.landed(id, p, end, f); }
       const n = clamp(Math.round(s.x), lo, hi); if (n !== S[id]) { S[id] = n; this.changed({ do: 'fell', id, to: n }); this.moves--; } v.pose(id, s.x, S); }
     sound.roll(rolling);

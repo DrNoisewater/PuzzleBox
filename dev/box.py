@@ -3,6 +3,7 @@
 
   python3 dev/box.py look ID           every side, then each step of the way in
   python3 dev/box.py cover ID|all      the picture for the home page (uses `cover` in the box's file)
+  python3 dev/box.py shot ID JS ...    any views you like: 'set({lid:1}); see(yaw, pitch, roll, zoom, panx, pany)'
   python3 dev/box.py phone ID          how it looks on a phone, with the buttons
   node dev/boxes.mjs [ID] [--path]     can it be opened, and can anyone get stuck?
 """
@@ -32,12 +33,18 @@ def look(id):
         c = 5; r = -(-len(F) // c); o = Image.new('RGB', (c * 480, r * 420))
         for i, f in enumerate(F): o.paste(f, (i % c * 480, i // c * 420))
         o.save(OUT + 'box-' + id + '.jpg', quality=88); print('See', OUT + 'box-' + id + '.jpg'); print('\n'.join(e for e in g.errors if '404' not in e)); b.close()
+def shot(id, L):
+    with sync_playwright() as p:
+        b, g = load(p, id, 900, 800); hide(g); g.evaluate(HOLD); g.evaluate("V.pad=[14,14]; V.aim(); 0"); F = []
+        for js in L: g.evaluate(js + ';0'); g.wait_for_timeout(60); F.append(Image.open(io.BytesIO(g.screenshot())).convert('RGB'))
+        c = min(3, len(F)); o = Image.new('RGB', (c * 900, -(-len(F) // c) * 800)); [o.paste(f, (i % c * 900, i // c * 800)) for i, f in enumerate(F)]; o.save(OUT + 'box-shot.jpg', quality=88); print('See', OUT + 'box-shot.jpg'); print('\n'.join(e for e in g.errors if '404' not in e)); b.close()
 def cover(id):
     with sync_playwright() as p:
-        b, g = load(p, id, 880, 1000); hide(g); g.evaluate(HOLD); c = g.evaluate("B.box.cover"); g.evaluate("c=>{V.setMat(c.back||'#6b3b50'); V.pad=[70,150]; if(c.S)set(c.S); B.done=false; see(c.yaw,c.pitch||0,0,c.zoom||1.12); 0}", c); g.wait_for_timeout(200); g.screenshot(path=ROOT + f'/art/box-{id}.jpg', type='jpeg', quality=88); print('Made', f'art/box-{id}.jpg'); b.close()
+        b, g = load(p, id, 880, 1000); hide(g); g.evaluate(HOLD); c = g.evaluate("B.box.cover"); g.evaluate("c=>{V.setMat(c.back||'#6b3b50'); V.pad=[70,150]; if(c.S)set(c.S); B.done=false; see(c.yaw,c.pitch||0,0,c.zoom||1.02,0,c.oy??30); 0}", c); g.wait_for_timeout(200); g.screenshot(path=ROOT + f'/art/box-{id}.jpg', type='jpeg', quality=88); print('Made', f'art/box-{id}.jpg'); b.close()
 def phone(id):
     with sync_playwright() as p: b, g = load(p, id, 390, 780, 2, True); g.wait_for_timeout(1500); g.screenshot(path=OUT + 'box-phone.png'); print('See', OUT + 'box-phone.png', g.errors); b.close()
 if __name__ == '__main__':
-    p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter); p.add_argument('do', choices=['look', 'cover', 'phone']); p.add_argument('id'); a = p.parse_args(); import re
+    p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter); p.add_argument('do', choices=['look', 'cover', 'phone', 'shot']); p.add_argument('id'); p.add_argument('js', nargs='*'); a = p.parse_args(); import re
+    if a.do == 'shot': shot(a.id, a.js); sys.exit()
     for i in (re.findall(r"from './([\w-]+)\.js'", read(ROOT + '/js/boxes/index.js')) if a.id == 'all' else [a.id]):
         if i != 'secret-finds': dict(look=look, cover=cover, phone=phone)[a.do](i)
