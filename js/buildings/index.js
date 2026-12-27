@@ -7,6 +7,7 @@ import castle from './castle.js';
 import clockTower from './clock-tower.js';
 import tajMahal from './taj-mahal.js';
 import leaningTower from './leaning-tower.js';
+import eiffelTower from './eiffel-tower.js';
 import secret3 from './secret3.js';
 
-export const MODELS = [lighthouse, stBasils, canalHouses, pagoda, castle, clockTower, tajMahal, leaningTower], ALL = [...MODELS, secret3];
+export const MODELS = [lighthouse, stBasils, canalHouses, pagoda, castle, clockTower, tajMahal, leaningTower, eiffelTower], ALL = [...MODELS, secret3];
