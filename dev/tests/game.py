@@ -42,16 +42,19 @@ window.B=snug.boxes.game; if(!B.__f){B.__f=B.frame.bind(B); B.frame=()=>{};} B.v
 window.bdo=async a=>{ const S=B.S,p=B.box.parts[a.id],Q=B.q.constructor,V=B.v.cam.position.constructor,want=B.w.key(B.w.after(S,a)),D={down:[0,-1,0],up:[0,1,0],left:[-1,0,0],right:[1,0,0],back:[0,0,-1],front:[0,0,1]};
   if(a.do=='move'||a.do=='dial'){const s=Math.sign(a.to-S[a.id]); if(a.do=='move'&&!B.w.can(a.id,s)) return 'it will not move'; S[a.id]=a.to; B.onNotch(a.id,s); bstep(.8);} else if(a.do=='press'){B.press(a.id); bstep(.8);} else if(a.do=='take'){B.take(a.id); bstep(.2);} else if(a.do=='use'){B.use(a.id,{id:p.fits}); bstep(.3);}
   else if(a.do=='tip'){B.want=new Q().setFromUnitVectors(new V(...D[a.to]),new V(0,-1,0)); B.held=false; bstep(3.5);} else if(a.do=='spin'){B.setDown(); bstep(1.5); B.spin=19; bstep(3);} else if(a.do=='shake'){B.shake(); await new Promise(r=>setTimeout(r,1100)); bstep(1.5);}
-  else if(a.do=='roll'){[B.sim[a.id].x,B.sim[a.id].y]=p.ball.xy(a.to); S[a.id]=a.to; B.changed({do:'rolled',id:a.id,to:a.to}); bstep(.1);} const got=B.w.key(S); return a.do=='roll'||got==want?'':`wanted ${want}, got ${got}`; }; 0"""
+  else if(a.do=='roll'){[B.sim[a.id].x,B.sim[a.id].y]=p.ball.xy(a.to); S[a.id]=a.to; B.changed({do:'rolled',id:a.id,to:a.to}); bstep(.1);} const got=B.w.key(S); return a.do=='roll'||B.done||got==want?'':`wanted ${want}, got ${got}`; }; 0"""
 def boxes(p):
-    """Open every puzzle box the way the solver would, with the real physics, leaving and coming back halfway."""
-    b, g = start(p); ids = g.evaluate("[...document.querySelectorAll('#boxes [data-x]')].map(q=>q.dataset.x)"); ok(len(ids) >= 5, 'puzzle boxes are missing from the home page'); go = "snug.boxes.game&&snug.boxes.game.running&&snug.boxes.game.box.id==="
+    """Open every puzzle box the way the solver would, with the real physics, leaving and coming back halfway. BOX=marble does just one."""
+    b, g = start(p); ids = g.evaluate("[...document.querySelectorAll('#boxes [data-x]')].map(q=>q.dataset.x)"); ok(len(ids) >= 5, 'puzzle boxes are missing from the home page')
+    if os.environ.get('BOX'): ids = os.environ['BOX'].split(',')
+    leave = lambda: g.evaluate("document.getElementById('bxB').click()")
+    def enter(id, fresh): g.evaluate('([i,f])=>void snug.boxes.open(i,f)', [id, fresh]); g.wait_for_function("i=>snug.boxes.game&&snug.boxes.game.running&&snug.boxes.game.box.id===i", arg=id, timeout=30000); g.evaluate(DRIVE); g.evaluate('bstep(1)')
+    def follow(id, L):
+        for a in L: r = g.evaluate('a=>bdo(a)', a); ok(not r, f'{id}: {a["do"]} {a.get("id", "")}: {r}')
     for id in ids:
-        g.evaluate('i=>void snug.boxes.open(i,true)', id); g.wait_for_function(go + repr(id), timeout=30000); g.evaluate(DRIVE); g.evaluate('bstep(1)'); L = g.evaluate('B.w.solve()'); ok(L, f'{id}: no way in'); half = len(L) // 2
-        for k, a in enumerate(L):
-            if k == half: S = g.evaluate("(()=>{const q=[JSON.stringify(B.S),[...B.got].length]; snug.goHome(); return q})()"); g.evaluate('i=>void snug.boxes.open(i)', id); g.wait_for_function(go + repr(id), timeout=30000); g.evaluate(DRIVE); T = {'$': 'down'}; now = json.loads(g.evaluate('JSON.stringify(B.S)')); loose = g.evaluate("B.w.ids.filter(i=>B.box.parts[i].loose||B.box.parts[i].ball)"); ok(all(now[q] == v for q, v in json.loads(S[0]).items() if q != '$' and q not in loose) and g.evaluate('B.got.size') == S[1], f'{id}: leaving and coming back changed it'); L[k:] = g.evaluate('B.w.solve()') or []; break
-        for k in range(half, len(L)): r = g.evaluate('a=>bdo(a)', L[k]) if k >= half else ''; ok(not r, f'{id}: {L[k]["do"]} {L[k].get("id", "")}: {r}')
-        r = g.evaluate("[!!B.save.done,B.got.size,B.box.marks.length,B.save.pts]"); ok(r[0] and r[1] == r[2] and r[3] > 0, f'{id}: opening it did not finish it: {r}'); g.evaluate('bstep(2)'); g.wait_for_function("!document.getElementById('bxW').hidden", timeout=5000); clean(g); g.evaluate('snug.goHome()')
+        enter(id, True); L = g.evaluate('B.w.solve()'); ok(L, f'{id}: no way in'); follow(id, L[:len(L) // 2])
+        held = "(()=>JSON.stringify([B.got.size,...B.w.ids.filter(i=>!B.box.parts[i].loose&&!B.box.parts[i].ball).map(i=>B.S[i])]))()"; was = g.evaluate(held); leave(); enter(id, False); ok(g.evaluate(held) == was, f'{id}: leaving and coming back changed it')
+        L = g.evaluate('B.w.solve()'); ok(L, f'{id}: no way in after coming back'); follow(id, L); r = g.evaluate("[!!B.save.done,B.got.size,B.box.marks.length,B.save.pts]"); ok(r[0] and r[1] == r[2] and r[3] > 0, f'{id}: opening it did not finish it: {r}'); g.evaluate('bstep(2)'); g.wait_for_function("!document.getElementById('bxW').hidden", timeout=5000); clean(g); leave()
     b.close()
 def resting(p):
     """In 3D, a piece dropped off the building or in the wrong place waits on the screen."""

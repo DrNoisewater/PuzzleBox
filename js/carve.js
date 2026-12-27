@@ -40,6 +40,11 @@ export class Workshop {
 
   // ---- shapes ---------------------------------------------------------------
   mesh(geo, mat, at) { const m = new THREE.Mesh(this.keep(geo), mat); if (at) m.position.set(...at); const L = [].concat(mat); m.castShadow = !L.some(q => q.userData.clear); m.receiveShadow = true; return m; }
+  // many small shapes of one material drawn as one, which is much lighter on a phone
+  fuse(...L) {
+    const P = [], N = [], U = [], I = [], a = new THREE.Vector3(), n = new THREE.Matrix3(); L = L.flat(Infinity); for (const m of L) { m.updateMatrix(); n.getNormalMatrix(m.matrix); const g = m.geometry, p = g.attributes.position, q = g.attributes.normal, u = g.attributes.uv, k = P.length / 3; for (let i = 0; i < p.count; i++) { a.fromBufferAttribute(p, i).applyMatrix4(m.matrix); P.push(a.x, a.y, a.z); a.fromBufferAttribute(q, i).applyMatrix3(n).normalize(); N.push(a.x, a.y, a.z); U.push(u.getX(i), u.getY(i)); } if (g.index) for (const i of g.index.array) I.push(i + k); else for (let i = 0; i < p.count; i++) I.push(i + k); }
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(N, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(U, 2)); g.setIndex(I); return this.mesh(g, L[0].material);
+  }
   group(...L) { const g = new THREE.Group(); g.add(...L.flat(Infinity).filter(Boolean)); return g; }
   // a board or block with soft edges. faces: { front, back, left, right, top, bottom } gives some sides their own material
   slab(w, h, d, mat, { r = .05, at, faces = {}, seg = 2 } = {}) {
