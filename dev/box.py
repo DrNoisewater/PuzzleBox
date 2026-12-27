@@ -14,7 +14,7 @@ from PIL import Image
 HOLD = """
 window.B=snug.boxes.game; B.frame=()=>{}; window.V=snug.boxes.view; window.quat=(y,p,r)=>{const Q=B.q.constructor,A=(x,yy,z,a)=>new Q(x*Math.sin(a/2),yy*Math.sin(a/2),z*Math.sin(a/2),Math.cos(a/2)); return A(1,0,0,p||0).multiply(A(0,0,1,r||0)).multiply(A(0,1,0,y||0));};
 window.see=(y,p,r,z,ox,oy)=>{B.q=quat(y,p,r); B.lift=p||r?.4:0; B.lean=[0,0]; V.zoom=z||1; V.ox=ox||0; V.oy=oy||0; V.aim(); B.turnIt(); B.poseAll(true); if(B.done){B.glare=1; V.heart.intensity=10;} V.draw();};
-window.set=S=>{Object.assign(B.S,S); for(const id in B.sim){const p=B.box.parts[id]; if(p.ball)[B.sim[id].x,B.sim[id].y]=p.ball.xy(B.S[id]); else B.sim[id].x=B.S[id];} B.done=B.box.open(B.S); B.show(); if(B.box.live)for(let i=0;i<40;i++)B.box.live(B.S,.05,V,B);}; 0"""
+window.set=S=>{Object.assign(B.S,S); for(const id in B.sim){const p=B.box.parts[id]; if(p.ball)[B.sim[id].x,B.sim[id].y]=p.ball.xy(B.S[id]); else B.sim[id].x=B.S[id];} B.done=B.box.open(B.S); B.show(); B.poseAll(true); if(B.box.live)for(let i=0;i<40;i++)B.box.live(B.S,.05,V,B);}; 0"""
 def load(p, id, w, h, dpr=1, touch=False):
     b, g = open_page(p, w=w, h=h, dpr=dpr, touch=touch); g.wait_for_function("window.snugReady&&document.getElementById('load').classList.contains('off')", timeout=90000); g.evaluate("for(const k of ['turn','slide','feel','knock','shake','tilt','twist','press','use','spin','hint','zoom'])snug.store.prefs.tips['x'+k]=1"); g.evaluate('id=>snug.boxes.open(id,true)', id); 
     try: g.wait_for_function('snug.boxes.game&&snug.boxes.game.running', timeout=15000)

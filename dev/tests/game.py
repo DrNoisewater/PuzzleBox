@@ -40,7 +40,7 @@ def buildings(p):
 DRIVE = """
 window.B=snug.boxes.game; if(!B.__f){B.__f=B.frame.bind(B); B.frame=()=>{};} B.v.draw=()=>{B.v.dirty=false;}; window.BT=B.last=performance.now(); window.bstep=s=>{for(let i=0;i<s*30;i++){BT+=1000/30; B.__f(BT);}};
 window.bdo=async a=>{ const S=B.S,p=B.box.parts[a.id],Q=B.q.constructor,V=B.v.cam.position.constructor,want=B.w.key(B.w.after(S,a)),D={down:[0,-1,0],up:[0,1,0],left:[-1,0,0],right:[1,0,0],back:[0,0,-1],front:[0,0,1]};
-  if(a.do=='move'||a.do=='dial'){const s=Math.sign(a.to-S[a.id]); if(a.do=='move'&&!B.w.can(a.id,s)) return 'it will not move'; S[a.id]=a.to; B.onNotch(a.id,s); bstep(.8);} else if(a.do=='press'){B.press(a.id); bstep(.8);} else if(a.do=='take'){B.take(a.id); bstep(.2);} else if(a.do=='use'){B.use(a.id,{id:p.fits}); bstep(.3);}
+  if(a.do=='move'||a.do=='dial'){const s=a.s||Math.sign(a.to-S[a.id]); if(a.do=='move'&&!B.w.can(a.id,s)) return 'it will not move'; S[a.id]=a.to; B.onNotch(a.id,s); bstep(.8);} else if(a.do=='press'){B.press(a.id); bstep(.8);} else if(a.do=='take'){B.take(a.id); bstep(.2);} else if(a.do=='use'){B.use(a.id,{id:p.fits}); bstep(.3);}
   else if(a.do=='tip'){B.want=new Q().setFromUnitVectors(new V(...D[a.to]),new V(0,-1,0)); B.held=false; bstep(3.5);} else if(a.do=='spin'){B.setDown(); bstep(1.5); B.spin=19; bstep(3);} else if(a.do=='shake'){B.shake(); await new Promise(r=>setTimeout(r,1100)); bstep(1.5);}
   else if(a.do=='roll'){[B.sim[a.id].x,B.sim[a.id].y]=p.ball.xy(a.to); S[a.id]=a.to; B.changed({do:'rolled',id:a.id,to:a.to}); bstep(.1);} const got=B.w.key(S); return a.do=='roll'||B.done||got==want?'':`wanted ${want}, got ${got}`; }; 0"""
 def boxes(p):
