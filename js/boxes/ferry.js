@@ -11,7 +11,7 @@ const FRONT = 2.12, BACK = -2.2, LO = -2.05, WALL = 3.02, DZ = (FRONT + BACK) / 
 // many small shapes, drawn as one mesh for each material
 const bake = (K, L) => { const M = new Map(), own = []; for (const m of L.flat(Infinity)) { if (Array.isArray(m.material)) own.push(m); else { if (!M.has(m.material)) M.set(m.material, []); M.get(m.material).push(m); } } return [...[...M.values()].map(q => K.fuse(q)), ...own]; };
 const gloss = (K, c, rough = .42) => K.plain(c, { rough, coat: .5 });
-const blob = (K, m, at, s, turn) => { const q = K.mesh(new K.THREE.SphereGeometry(1, 20, 14), m, at); q.scale.set(...s); if (turn) q.rotation.set(...turn); return q; };
+const blob = (K, m, at, s, turn) => { const q = K.mesh(new K.THREE.SphereGeometry(1, 16, 11), m, at); q.scale.set(...s); if (turn) q.rotation.set(...turn); return q; };
 const taper = (K, pts, fat, m, seg = 24, sides = 12) => { const c = new K.THREE.CatmullRomCurve3(pts.map(p => new K.THREE.Vector3(...p))), g = new K.THREE.TubeGeometry(c, seg, 1, sides), p = g.attributes.position, v = new K.THREE.Vector3(); for (let i = 0, k = 0; i <= seg; i++) { const o = c.getPointAt(i / seg), r = fat(i / seg); for (let j = 0; j <= sides; j++, k++) { v.fromBufferAttribute(p, k).sub(o).multiplyScalar(r).add(o); p.setXYZ(k, v.x, v.y, v.z); } } return K.mesh(g, m); };
 const cone = (K, m, r, h, at, dir) => K.lie(K.lathe([[0, 0], [r, 0], [r * .75, h * .35], [r * .3, h * .85], [0, h]], m, { at, seg: 16 }), dir);
 const eye = (K, at, r = .028) => [blob(K, gloss(K, '#1a100a', .15), at, [r, r, r]), blob(K, K.plain('#ffffff', { glow: .6 }), [at[0] + r * .7, at[1] + r * .5, at[2] + Math.sign(at[2]) * r * .45], [r * .3, r * .3, r * .3])];
@@ -24,21 +24,42 @@ const fox = K => {
   L.push(blob(K, red, [.1, .66, 0], [.17, .155, .175]), blob(K, white, [.18, .615, 0], [.13, .09, .15]), taper(K, [[.18, .645, 0], [.3, .62, 0], [.42, .6, 0]], t => .092 - .068 * t, red, 10), taper(K, [[.18, .59, 0], [.3, .58, 0], [.4, .578, 0]], t => .066 - .05 * t, white, 10), blob(K, dark, [.425, .604, 0], [.036, .032, .034]));
   for (const s of [-1, 1]) L.push(cone(K, red, .09, .24, [.06, .74, s * .1], [-.15, 1, s * .32]), cone(K, dark, .046, .09, [.036, .87, s * .142], [-.15, 1, s * .32]), cone(K, white, .05, .15, [.11, .76, s * .1], [.02, 1, s * .3]),
     blob(K, gold, [.232, .7, s * .09], [.035, .026, .04], [s * .35, s * -.5, .3]), blob(K, dark, [.258, .703, s * .1], [.014, .022, .014]), K.tube([[.21, .735, s * .055], [.245, .742, s * .1], [.215, .72, s * .15]], .012, deep, { seg: 8 }), K.tube([[.4, .565, 0], [.34, .545, s * .055], [.27, .57, s * .085]], .007, dark, { seg: 8 }));
-  const tail = [[-.28, .17, 0], [-.4, .1, .11], [-.3, .1, .23], [-.06, .1, .26], [.14, .12, .25]], fat = t => .03 + .12 * Math.sin(Math.min(1, t * .9 + .12) * Math.PI) ** .8;
+  // ruffs at the cheeks, so he reads from behind too
+  for (const s of [-1, 1]) L.push(cone(K, white, .05, .14, [.11, .62, s * .12], [-.3, -.15, s]));
+  const tail = [[-.28, .17, 0], [-.45, .14, .08], [-.45, .18, .19], [-.31, .28, .24], [-.2, .45, .2]], fat = t => .03 + .12 * Math.sin(Math.min(1, t * .9 + .12) * Math.PI) ** .8;
   L.push(taper(K, tail, t => t > .72 ? 0.001 : fat(t), red, 36), taper(K, tail, t => t < .7 ? .001 : fat(t) * 1.02, white, 36));
   return K.group(bake(K, L));
 };
+// a smooth body through rounded cross sections: [x, y, half height, half width]
+const loft = (K, rows, m, seg = 20) => { const c = i => new K.THREE.CatmullRomCurve3(rows.map(r => new K.THREE.Vector3(r[0], r[i], 0))), A = c(1), B = c(2), C = c(3), n = 30, P = [], U = [], I = [];
+  for (let i = 0; i <= n; i++) { const t = i / n, a = A.getPoint(t), h = Math.max(.001, B.getPoint(t).y), w = Math.max(.001, C.getPoint(t).y); for (let j = 0; j <= seg; j++) { const q = j / seg * TAU; P.push(a.x, a.y + Math.cos(q) * h, Math.sin(q) * w); U.push(t, j / seg); } }
+  for (let i = 0; i < n; i++) for (let j = 0; j < seg; j++) { const q = i * (seg + 1) + j; I.push(q, q + seg + 1, q + seg + 2, q, q + seg + 2, q + 1); } const g = new K.THREE.BufferGeometry(); g.setAttribute('position', new K.THREE.Float32BufferAttribute(P, 3)); g.setAttribute('uv', new K.THREE.Float32BufferAttribute(U, 2)); g.setIndex(I); g.computeVertexNormals(); return K.mesh(g, m); };
+// one feather: a pointed oval lying from `from` to `to`, flat side out
+const feather = (K, m, from, to, wide, thick = .014) => { const T = K.THREE, a = new T.Vector3(...from), b = new T.Vector3(...to), x = b.clone().sub(a), len = x.length(); x.normalize(); const out = new T.Vector3(0, .25, Math.sign(from[2] + to[2]) || 1), z = out.addScaledVector(x, -out.dot(x)).normalize(), y = z.clone().cross(x), q = K.mesh(new T.SphereGeometry(1, 10, 6), m, a.add(b).multiplyScalar(.5).toArray()); q.scale.set(len / 2, wide / 2, thick); q.quaternion.setFromRotationMatrix(new T.Matrix4().makeBasis(x, y, z)); return q; };
 const goose = K => {
-  const white = gloss(K, '#f7f2e6'), grey = gloss(K, '#cfd2d4'), orange = gloss(K, '#ee8a1e', .3), blue = gloss(K, BLUE), L = [];
-  L.push(blob(K, white, [-.07, .36, 0], [.31, .21, .22], [0, 0, .12]), blob(K, white, [.1, .38, 0], [.19, .2, .19]), cone(K, white, .13, .24, [-.28, .39, 0], [-1, .6, 0]));
-  L.push(taper(K, [[.13, .41, 0], [.26, .53, 0], [.21, .66, 0], [.19, .76, 0], [.23, .83, 0]], t => .115 - .055 * t, white, 26), blob(K, white, [.25, .835, 0], [.11, .095, .095]), cone(K, orange, .058, .19, [.33, .822, 0], [1, -.2, 0]), blob(K, orange, [.34, .85, 0], [.05, .032, .045]));
+  const white = gloss(K, '#f7f2e6'), cream = gloss(K, '#e9e6dc'), grey = gloss(K, '#c3c8cd'), slate = gloss(K, '#99a1ab'), orange = gloss(K, '#ee8a1e', .3), blue = gloss(K, BLUE), L = [];
+  // a full breast, a round back and a body that draws in to the tail
+  L.push(loft(K, [[-.36, .44, .012, .016], [-.29, .42, .075, .09], [-.16, .375, .15, .175], [0, .355, .18, .215], [.13, .37, .175, .2], [.23, .4, .13, .145], [.28, .42, .015, .02]], white));
+  // the neck in an S, the head and the beak
+  L.push(taper(K, [[.12, .41, 0], [.25, .5, 0], [.25, .6, 0], [.18, .69, 0], [.17, .77, 0], [.22, .84, 0]], t => .12 - .07 * Math.min(1, t * 1.5), white, 30, 14), blob(K, white, [.25, .847, 0], [.1, .082, .08]));
+  L.push(taper(K, [[.31, .853, 0], [.4, .835, 0], [.49, .8, 0]], t => .046 - .032 * t, orange, 8, 10), taper(K, [[.3, .815, 0], [.38, .8, 0], [.46, .785, 0]], t => .026 - .019 * t, orange, 6, 8), blob(K, orange, [.318, .85, 0], [.038, .044, .05]));
   for (const s of [-1, 1]) {
-    L.push(...eye(K, [.285, .868, s * .082], .024));
-    const w = K.plate([[.17, .06], [.08, .15], [-.1, .14], [-.34, .09], [-.22, .05], [-.33, .0], [-.19, -.04], [-.26, -.1], [-.02, -.11], [.12, -.06]], .05, grey, { at: [-.07, .39, s * .215], bevel: .018 }); w.rotation.y = s * .1; L.push(w);
-    L.push(K.rod(.028, .17, orange, { at: [-.04, .1, s * .09] }), blob(K, orange, [.02, .022, s * .1], [.12, .022, .075]));
+    L.push(...eye(K, [.285, .874, s * .07], .022), blob(K, gloss(K, '#8a3c08'), [.385, .852, s * .024], [.014, .006, .008]));
+    // a folded wing: the shoulder, two rows of coverts, then the long flight feathers crossing over the rump
+    const z = (x, y) => s * (.212 * Math.sqrt(Math.max(.05, 1 - ((x - .01) / .38) ** 2)) * Math.sqrt(Math.max(.2, 1 - ((y - .37) / .24) ** 2)) + .012);
+    const F = (m, x0, y0, x1, y1, w, lift = 0) => L.push(feather(K, m, [x0, y0, z(x0, y0) + s * lift], [x1, y1, z(x1, y1) + s * lift], w));
+    L.push(blob(K, cream, [.045, .405, s * .178], [.15, .105, .05], [s * -.12, s * .1, -.12]));
+    for (const [y, k] of [[.455, 0], [.41, 1], [.362, 2]]) F(grey, -.03 - k * .012, y, -.27 - k * .012, y - .015 + k * .006, .07, .012);
+    for (let i = 0; i < 4; i++) F(cream, .08 - i * .05, .47 - i * .004, -.07 - i * .055, .42 - i * .004, .062, .026);
+    for (let i = 0; i < 3; i++) F(white, .1 - i * .055, .418, -.02 - i * .06, .36, .062, .03);
+    for (let i = 0; i < 3; i++) F(slate, -.13, .435 - i * .033, -.44 + i * .03, .47 - i * .032, .042, .004 + i * .004);
   }
-  const knot = K.hoop(.082, .024, blue); knot.rotation.x = Math.PI / 2; knot.rotation.y = -.15; knot.position.set(.2, .69, 0);
-  L.push(knot, cone(K, blue, .05, .15, [.26, .69, .05], [.5, -1, .4]), cone(K, blue, .045, .12, [.27, .69, -.02], [.8, -1, -.2]));
+  // a short fanned tail
+  for (let i = -2; i <= 2; i++) L.push(feather(K, i % 2 ? cream : white, [-.27, .43 - Math.abs(i) * .008, i * .028], [-.46 + Math.abs(i) * .025, .52 - Math.abs(i) * .02, i * .078], .085, .012));
+  // legs and webbed feet, three toes each
+  for (const s of [-1, 1]) { L.push(taper(K, [[-.035, .19, s * .085], [-.055, .11, s * .09], [-.02, .03, s * .095]], t => .032 - .012 * t, orange, 8, 8)); const web = K.plate([[-.06, -.02], [.11, -.085], [.085, -.035], [.13, 0], [.085, .035], [.11, .085], [-.06, .02]], .022, orange, { bevel: .007 }); K.face(web, [0, 1, 0]); web.position.set(.015, .016, s * .1); L.push(web); for (const a of [-.55, 0, .55]) L.push(taper(K, [[-.02, .026, s * .098], [.06, .022, s * .098 + Math.sin(a) * .06], [.12 - Math.abs(a) * .03, .016, s * .098 + Math.sin(a) * .13]], t => .014 - .008 * t, orange, 4, 6)); }
+  const knot = K.mesh(new K.THREE.TorusGeometry(.074, .022, 10, 28), blue, [.205, .665, 0]); knot.rotation.set(Math.PI / 2, -.35, 0);
+  L.push(knot, cone(K, blue, .05, .15, [.26, .66, .05], [.5, -1, .4]), cone(K, blue, .045, .12, [.27, .66, -.02], [.8, -1, -.2]));
   return K.group(bake(K, L));
 };
 const sackPaint = K => K.paint(2.1, 1, (g, w, h) => { g.fillStyle = '#c9a066'; g.fillRect(-w / 2, -h / 2, w, h); const R = K.rng(8); for (let i = -w / 2; i < w / 2; i += .028) K.line(g, [[i, -h / 2], [i + (R() - .5) * .03, h / 2]], 'rgba(110,70,30,.28)', .008); for (let j = -h / 2; j < h / 2; j += .028) K.line(g, [[-w / 2, j], [w / 2, j]], 'rgba(250,225,170,.3)', .009); K.line(g, [[-w / 2, -.12], [w / 2, -.12]], RED, .045); K.line(g, [[-w / 2, -.2], [w / 2, -.2]], BLUE, .022); }, { gloss: .12, relief: 1.2, px: 260 });
@@ -70,6 +91,8 @@ const boat = K => {
   for (const y of [.86, .93]) L.push(blob(K, gold, [F + .135, y, 0], [.018, .018, .018]));
   L.push(blob(K, skin, [F + .01, 1.17, 0], [.12, .125, .12]), blob(K, skin, [F + .135, 1.16, 0], [.038, .034, .032]), blob(K, white, [F + .065, 1.09, 0], [.095, .09, .11]), ...[-1, 1].map(s => blob(K, white, [F + .12, 1.125, s * .04], [.035, .022, .05], [s * .4, 0, 0])), ...eye(K, [F + .115, 1.2, .046], .016), ...eye(K, [F + .115, 1.2, -.046], .016));
   L.push(K.lathe([[0, 1.255], [.215, 1.245], [.225, 1.265], [.13, 1.28], [.115, 1.35], [.085, 1.4], [0, 1.41]], hat, { at: [F, 0, 0], seg: 28 }), K.lathe([[0, 1.28], [.133, 1.28], [.128, 1.31], [0, 1.31]], gloss(K, RED), { at: [F, 0, 0], seg: 28 }));
+  // his satchel, on a strap across his back
+  const leather = gloss(K, '#8a5428', .55); L.push(taper(K, [[F - .09, 1.02, -.1], [F - .175, .9, -.01], [F - .185, .76, .11], [F - .14, .68, .17]], () => .017, leather, 14, 6), K.slab(.08, .16, .18, leather, { r: .035, at: [F - .17, .66, .12] }), blob(K, gold, [F - .215, .68, .12], [.012, .022, .022]));
   L.push(K.rod(.022, 1.52, pole, { at: [F + .2, 1.0, .3], seg: 12 }));
   for (const [s, y] of [[1, .95], [-1, .84]]) L.push(taper(K, [[F, .99, s * .12], [F + .09, y - .05, s > 0 ? .25 : -.05], [F + .2, y, s > 0 ? .29 : .27]], t => .055 - .015 * t, navy, 12), blob(K, skin, [F + .2, y, .3], [.042, .045, .042]));
   const G = K.group(bake(K, L), outer, inner); G.position.set(x0, 0, RZ); return K.group(G);
@@ -79,7 +102,7 @@ const boat = K => {
 const ell = (g, x, y, rx, ry, turn, fill, line, lw = .018) => { g.beginPath(); g.ellipse(x, y, rx, ry, turn, 0, TAU); if (fill) { g.fillStyle = fill; g.fill(); } if (line) { g.strokeStyle = line; g.lineWidth = lw; g.stroke(); } };
 const path = (g, d, fill, line, lw = .018) => { g.beginPath(); g.moveTo(d[0], d[1]); for (let i = 2; i + 5 < d.length; i += 6) g.bezierCurveTo(d[i], d[i + 1], d[i + 2], d[i + 3], d[i + 4], d[i + 5]); if (fill) { g.fillStyle = fill; g.fill(); } if (line) { g.strokeStyle = line; g.lineWidth = lw; g.stroke(); } };
 const oval = (x, y, rx, ry, turn = 0, n = 12) => Array.from({ length: n }, (_, i) => { const a = i / n * TAU, c = Math.cos(a) * rx, s = Math.sin(a) * ry; return [x + c * Math.cos(turn) - s * Math.sin(turn), y + c * Math.sin(turn) + s * Math.cos(turn)]; });
-const br = (K, g, pts, color, o = {}) => K.brush(g, pts, color, { line: INK, lw: .016, ...o });
+const br = (K, g, pts, color, o = {}) => K.brush(g, pts, color, { line: true, lw: .016, ...o });
 const at = (g, x, y, s, dir, draw) => { g.save(); g.translate(x, y); g.scale(s * dir, s); draw(); g.restore(); };      // a beast about 1 tall, standing on x, y and looking right when dir is 1
 const pFox = (K, g, x, y, s, dir = 1) => at(g, x, y, s, dir, () => { const red = '#d35a1f';
   br(K, g, [[-.18, .04], [-.42, .0], [-.62, .12], [-.68, .34], [-.62, .5], [-.48, .57], [-.5, .36], [-.42, .24], [-.24, .22], [-.12, .2]], red, { seed: 2 }); br(K, g, [[-.48, .58], [-.6, .52], [-.67, .4], [-.66, .3], [-.58, .36], [-.54, .34], [-.5, .42]], '#f6ead0', { seed: 3 });
@@ -118,9 +141,10 @@ const vine = (K, g, x0, x1, y, amp = .045) => { const n = Math.max(1, Math.round
 const waves = (K, g, w, y0, y1, seed = 1) => { K.brush(g, K.rect(w, y1 - y0, 0, (y0 + y1) / 2), TEAL, { sharp: 1, streaks: 2 }); const R = K.rng(seed); for (let y = y1 - .08, j = 0; y > y0 + .02; y -= .12, j++) for (let x = -w / 2 + (j % 2) * .2; x < w / 2 + .2; x += .4) { path(g, [x - .18, y - .03, x - .08, y + .07, x + .06, y + .07, x + .12, y - .01], null, j % 2 ? '#a8dcd2' : '#14505e', .026); if (R() < .3) path(g, [x + .12, y - .01, x + .1, y - .05, x + .05, y - .04, x + .05, y], null, '#f0faf4', .02); } };
 const ground = (K, g, w, h, c = CREAM, seed = 1) => K.brush(g, K.rect(w, h), c, { sharp: 1, streaks: 2.4, light: '#fdf3d6', dark: '#d9bb80', seed });
 const meadow = (K, g, x0, x1, y, seed) => { const R = K.rng(seed); br(K, g, [[x0, y + .07], [x0 + (x1 - x0) * .25, y + .11], [x0 + (x1 - x0) * .5, y + .04], [x0 + (x1 - x0) * .75, y + .1], [x1, y + .06], [x1, y - .09], [x0 + (x1 - x0) * .5, y - .11], [x0, y - .09]], '#7da254', { lw: .012, streaks: .5 }); for (let i = 0; i < (x1 - x0) * 12; i++) { const x = x0 + .08 + R() * (x1 - x0 - .16), q = y - .07 + R() * .1; K.line(g, [[x - .025, q + .06], [x, q], [x + .025, q + .065]], R() < .5 ? '#46702f' : '#b9d272', .014); if (R() < .25) K.dot(g, x + .03, q + .05, .02, R() < .5 ? RED : '#fff6da'); } };
+const woodgrain = (x, y) => .5 + .24 * Math.sin(Math.PI * (y * 31 + 1.3 * Math.sin(Math.PI * x) + .5 * Math.sin(Math.PI * (x * 3 + y * 4)))) + .16 * Math.sin(Math.PI * (y * 17 + .9 * Math.sin(Math.PI * x * 2)));
 // a painted board standing a little proud of the wall: back() is its ground, figs() the things on it, which are also carved up out of the wood
-const board = (K, w, h, back, figs, { much = .55, cracks = .45, seed = 5, px = 210, holes } = {}) => K.surface(w, h, { px, npx: 110, depth: .06, puff: .045, fine: .006, tex: K.TEX.cloth, gloss: .55, coat: .45, max: 1300,
-  paint: g => { back(g); figs(g); K.aged(g, w, h, { under: '#8a5a32', much, cracks, seed }); },
+const board = (K, w, h, back, figs, { much = .55, cracks = .45, seed = 5, px = 210, holes } = {}) => K.surface(w, h, { px, npx: 110, depth: .06, puff: .045, fine: .0022, tex: woodgrain, gloss: .78, coat: .75, max: 1300,
+  paint: g => { back(g); figs(g); K.glaze(g, w, h, { seed }); K.aged(g, w, h, { under: '#8a5a32', much, cracks, seed }); },
   high: g => { g.fillStyle = '#4a4a4a'; g.fillRect(-w / 2, -h / 2, w, h); const c = g.canvas, q = document.createElement('canvas'); q.width = c.width; q.height = c.height; const u = q.getContext('2d'); u.setTransform(g.getTransform()); u.lineJoin = u.lineCap = 'round'; figs(u); g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = .22; g.drawImage(q, 0, 0); u.setTransform(1, 0, 0, 1, 0, 0); u.globalCompositeOperation = 'source-in'; u.fillStyle = '#fff'; u.fillRect(0, 0, q.width, q.height); g.globalAlpha = .7; g.drawImage(q, 0, 0); g.restore(); } });
 
 const LW = 3.9, LH = 2.08;
@@ -190,9 +214,18 @@ const earth = (K, w, h, seed) => K.paint(w, h, g => { g.fillStyle = '#6e4526'; g
 const bankMesh = (K, s) => { const T = K.THREE, G = new T.Group(), z0 = -2.22, z1 = 2.14, xs = Array.from({ length: 19 }, (_, i) => INNER + (3.1 - INNER) * (i / 18) ** 1.15), nz = 52, mid = (INNER + 3.1) / 2;
   const sheet = (rows, cols, at, mat, flip) => { const P = [], U = [], I = []; for (let j = 0; j < rows; j++) for (let i = 0; i < cols; i++) { const [p, u] = at(i, j); P.push(...p); U.push(...u); } for (let j = 0; j < rows - 1; j++) for (let i = 0; i < cols - 1; i++) { const q = j * cols + i; if (flip) I.push(q, q + 1, q + cols + 1, q, q + cols + 1, q + cols); else I.push(q, q + cols + 1, q + 1, q, q + cols, q + cols + 1); } const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(P, 3)); g.setAttribute('uv', new T.Float32BufferAttribute(U, 2)); g.setIndex(I); g.computeVertexNormals(); return K.mesh(g, mat); };
   G.add(sheet(nz + 1, xs.length, (i, j) => { const x = s * xs[i], z = z0 + (z1 - z0) * j / nz; return [[x, height(x, z), z], [x - s * mid, -(z - (z0 + z1) / 2)]]; }, turf(K, s), s < 0));
-  const lo = WATER - .02;
-  G.add(sheet(2, nz + 1, (i, j) => { const z = z0 + (z1 - z0) * i / nz, y = j ? height(s * 3.1, z) : lo; return [[s * 3.1, y, z], [-s * (z - (z0 + z1) / 2), y - .59]]; }, earth(K, 4.4, .5, 9 + s), s > 0));
-  for (const [z, dir, seed] of [[z1, 1, 3], [z0, -1, 6]]) G.add(sheet(2, xs.length, (i, j) => { const x = s * xs[i], y = j ? height(x, z) : lo; return [[x, y, z], [(x - s * mid) * dir, y - .59]]; }, earth(K, 3.1 - INNER, .5, seed + s), (s > 0) !== (dir > 0)));
+  const lo = WATER - .12, dirt = earth(K, 3.1 - INNER, .6, 3 + s), flank = earth(K, 4.4, .6, 9 + s); dirt.side = flank.side = T.DoubleSide;
+  G.add(sheet(2, nz + 1, (i, j) => { const z = z0 + (z1 - z0) * i / nz, y = j ? height(s * 3.1, z) : lo; return [[s * 3.1, y, z], [-s * (z - (z0 + z1) / 2), y - .59]]; }, flank, s > 0));
+  for (const [z, dir] of [[z1, 1], [z0, -1]]) G.add(sheet(2, xs.length, (i, j) => { const x = s * xs[i], y = j ? height(x, z) : lo; return [[x, y, z], [(x - s * mid) * dir, y - .59]]; }, dirt, (s > 0) !== (dir > 0)));
+  // solid ground underneath, so there is no looking into the case from any side
+  G.add(K.slab(3.06 - INNER - .02, .1, z1 - z0 - .06, K.plain('#4a2e18', { rough: .95 }), { r: .01, at: [s * (INNER + 3.06) / 2, WATER - .1, (z0 + z1) / 2] }));
+  // roots, stones and hanging grass along the broken edge
+  const R = K.rng(52 + s), L = [], stones = ['#b7aa92', '#8f8a80', '#cbbd9c'].map(c => gloss(K, c, .7)), root = K.wood('#8a6844', { gloss: .2 }), grass = ['#7fae3e', '#5c8c32'].map(c => gloss(K, c, .7));
+  const edge = (at, len, out) => { for (let d = .05; d < len; d += .09 + R() * .09) { const [x, z] = at(d), top = height(x, z), r = .025 + R() * .04, q = K.mesh(new T.IcosahedronGeometry(1, 0), stones[R() * 3 | 0], [x, WATER - .03 + R() * Math.max(.02, top - WATER - .04), z]); q.scale.set(r, r * .75, r); q.rotation.set(R() * 3, R() * 6, 0); L.push(q);
+      for (let k = 0; k < 2; k++) { const b = K.mesh(new T.ConeGeometry(.016, .08 + R() * .07, 3), grass[k], [x + out[0] * .012 + out[1] * k * .03, top - .025, z + out[1] * .012 + out[0] * k * .03]); b.rotation.set(Math.PI - out[1] * .35, 0, out[0] * .35); L.push(b); }
+      if (R() < .3) { const w = (R() - .5) * .16; L.push(taper(K, [[x, top - .03, z], [x + out[0] * .045 + out[1] * w * .5, (top + lo) / 2 + .02, z + out[1] * .045 + out[0] * w * .5], [x + out[0] * .015 + out[1] * w, WATER - .09, z + out[1] * .015 + out[0] * w]], t => .022 * (1 - t) + .004, root, 6, 4)); } } };
+  edge(d => [s * 3.1, z0 + d], z1 - z0, [s, 0]); for (const [z, dir] of [[z1, 1], [z0, -1]]) edge(d => [s * (INNER + .3 + d), z], 3.1 - INNER - .3, [0, dir]);
+  G.add(...bake(K, L));
   return G; };
 const pad = (K, x, z, r, turn) => { const pts = [[0, 0]]; for (let i = 0; i <= 26; i++) { const a = .28 + i / 26 * (TAU - .56); pts.push([Math.cos(a) * r, Math.sin(a) * r]); } const m = K.plate(pts, .03, K.paint(1, 1, g => { g.fillStyle = '#4f9246'; g.fillRect(-1, -1, 2, 2); K.dot(g, 0, 0, .5, null, '#2f6b34', .2); for (let i = 0; i < 11; i++) { const a = .5 + i / 11 * (TAU - .7); K.line(g, [[0, 0], [Math.cos(a) * .42, Math.sin(a) * .42]], '#a8d27a', .022); } K.dot(g, 0, 0, .05, '#c9e08a'); }, { gloss: .7, px: 200 }), { bevel: .008 }); K.face(m, [0, 1, 0]); m.rotateZ(turn); m.position.set(x, WATER + .012, z); return m; };
 const lily = (K, x, z, c = '#fbeef0') => { const L = [], w = gloss(K, c), y = WATER + .055; for (const [n, r, tilt, h] of [[8, .13, .28, 0], [6, .085, .8, .025]]) for (let i = 0; i < n; i++) { const a = i / n * TAU + h * 9, q = little(K, w, [x + Math.cos(a) * r * .7, y + h + Math.sin(tilt) * r * .5, z + Math.sin(a) * r * .7], [r * .75, .016, r * .34]); q.rotation.set(0, -a, tilt, 'YZX'); L.push(q); } L.push(little(K, gloss(K, '#f2b92e'), [x, y + .05, z], [.04, .035, .04])); return L; };
@@ -263,11 +296,13 @@ const coin = (K, x, y, z) => { const c = K.metal('copper'), face = K.paint(.54, 
 const PY = -.02;      // where the brass plate and its coin slot are
 // engraved brass, rubbed bright where fingers have been
 const plate = K => { const w = 2.6, h = .66, lines = (g, c) => { K.poly(g, K.rect(w - .1, h - .1, 0, 0, .07), null, c, .022); K.poly(g, K.rect(w - .18, h - .18, 0, 0, .04), null, c, .009); for (const [t, x] of [['ONE PENNY', -.7], ['TO CROSS', .7]]) { K.words(g, t, x, .055, .168, c, { weight: 800 }); path(g, [x - .34, -.14, x - .24, -.09, x - .12, -.19, x, -.14, x + .12, -.09, x + .24, -.19, x + .34, -.14], null, c, .02); } K.poly(g, K.rect(.19, .6, 0, 0, .095), null, c, .016); };
-  const face = K.surface(w, h, { px: 420, npx: 220, depth: .024, puff: 0, tex: K.TEX.brushed, fine: .0025, coat: .25, max: 1200,
-    paint: g => { g.fillStyle = '#efc467'; g.fillRect(-2, -1, 4, 2); for (const [x, y, r] of [[-.55, .1, .5], [.6, -.08, .55], [0, 0, .28]]) { const q = g.createRadialGradient(x, y, 0, x, y, r); q.addColorStop(0, 'rgba(255,240,180,.8)'); q.addColorStop(1, 'rgba(255,240,180,0)'); g.fillStyle = q; g.fillRect(-2, -1, 4, 2); } K.aged(g, w, h, { under: '#c99540', dirt: '#5a3406', much: .5, cracks: .25 }); lines(g, '#3a2002'); K.poly(g, K.rect(.09, .56, 0, 0, .045), '#100602'); },
+  const face = K.surface(w, h, { px: 640, npx: 380, depth: .018, puff: .004, tex: (x, y) => { const q = Math.sin(Math.floor(y * 170) * 127.1) * 43758.5; return q - Math.floor(q); }, fine: .00045, coat: .3, max: 1700,
+    paint: g => { g.fillStyle = '#efc467'; g.fillRect(-2, -1, 4, 2); for (const [x, y, r] of [[-.55, .1, .5], [.6, -.08, .55], [0, 0, .28]]) { const q = g.createRadialGradient(x, y, 0, x, y, r); q.addColorStop(0, 'rgba(255,240,180,.8)'); q.addColorStop(1, 'rgba(255,240,180,0)'); g.fillStyle = q; g.fillRect(-2, -1, 4, 2); } K.aged(g, w, h, { under: '#c99540', dirt: '#5a3406', much: .18, cracks: 0 }); lines(g, '#3a2002'); K.poly(g, K.rect(.09, .56, 0, 0, .045), '#100602'); },
     metal: g => { g.fillStyle = '#fff'; g.fillRect(-2, -1, 4, 2); K.poly(g, K.rect(.09, .56, 0, 0, .045), '#000'); }, rough: g => { g.fillStyle = '#505050'; g.fillRect(-2, -1, 4, 2); lines(g, '#aaa'); },
     high: g => { g.fillStyle = '#ddd'; g.fillRect(-2, -1, 4, 2); lines(g, '#000'); K.poly(g, K.rect(.09, .56, 0, 0, .045), '#000'); } });
-  const brass = K.metal('brass', .26), m = K.plate(K.rect(w, h, 0, 0, .09), .08, face, { side: brass, bevel: .018, at: [0, PY, FRONT + .04] }); return K.group(m, ...[-1, 1].flatMap(s => [-1, 1].map(q => K.screw(.045, brass, [s * (w / 2 - .1), PY + q * (h / 2 - .1), FRONT + .082])))); };
+  const brass = K.metal('brass', .26), m = K.plate(K.rect(w, h, 0, 0, .09), .08, face, { side: brass, bevel: .018, at: [0, PY, FRONT + .04] }); const rimmed = K.molding(K.rect(w - .03, h - .03, 0, 0, .085), K.profile('bead', .022, .032), brass, { front: true, at: [0, PY, FRONT + .078] });
+  const screw = (x, y, a) => { const dome = K.mesh(new K.THREE.SphereGeometry(.048, 18, 6, 0, TAU, 0, Math.PI / 2), brass); dome.rotation.x = Math.PI / 2; dome.scale.y = .6; const slot = K.slab(.074, .014, .02, K.metal('dark'), { r: .004, seg: 1, at: [0, 0, .024] }); slot.rotation.z = a; const q = K.group(dome, slot); q.position.set(x, y, FRONT + .08); return q; };
+  return K.group(m, rimmed, ...[-1, 1].flatMap(s => [-1, 1].map(q => screw(s * (w / 2 - .11), PY + q * (h / 2 - .11), s * .7 + q * .4)))); };
 const art = {
   boat: K => { const G = boat(K), ripple = (o, op) => K.keep(new K.THREE.MeshBasicMaterial({ color: '#e8fff6', transparent: true, opacity: op, depthWrite: false, side: K.THREE.DoubleSide }));
     for (const [rx, rz, t, op] of [[.86, .47, .03, .38], [1.02, .6, .018, .2]]) { const m = K.mesh(new K.THREE.RingGeometry(1 - t / rz, 1, 56), ripple(0, op), [-BX / 2, WATER + .004, RZ]); m.rotation.x = -Math.PI / 2; m.scale.set(rx, rz, 1); m.castShadow = false; G.add(m); } return G; },
@@ -333,7 +368,8 @@ const art = {
       L.push(K.plate(f, .13, dark, { at: [x, LO - .19, z - sz * .04], bevel: .03 })); const e = K.plate(sz > 0 ? foot : mirror, .13, dark, { bevel: .03 }); e.rotation.y = Math.PI / 2; e.position.set(x - sx * .04, LO - .19, z); L.push(e); }
     G.add(...bake(K, L));
     // the river and its banks
-    G.add(K.slab(3.52, .08, 4.33, gloss(K, '#1d6a78', .15), { r: .008, at: [0, WATER - .04, DZ], faces: { top: waterTop(K) } }));
+    G.add(K.slab(3.52, .08, 4.3, gloss(K, '#1d6a78', .15), { r: .008, at: [0, WATER - .04, DZ], faces: { top: waterTop(K) } }));
+    for (const z of [FRONT + .012, BACK - .012]) G.add(K.slab(3.6, .1, .075, dark, { r: .02, at: [0, WATER - .035, z] }));
     for (const s of [-1, 1]) G.add(bankMesh(K, s));
     G.add(...riverside(K)); return G; },
 };
