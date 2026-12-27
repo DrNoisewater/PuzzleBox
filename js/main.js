@@ -8,6 +8,7 @@ import { SIZES, priceOf, setPictures, worth, worthBuild, stepBonus, FEATS, FEATS
 import { SolidView, SolidGame } from './build.js';
 import { countOf, scaleFor } from './solid.js';
 import { MODELS, ALL } from './buildings/index.js';
+import { makeBoxScreen, boxOf, boxArt, boxLeft } from './boxscreen.js';
 
 const $ = id => document.getElementById(id), P = store.prefs;
 const COUNTS = SIZES, RANK = { relaxed: 0, classic: 1, expert: 2 };
@@ -45,8 +46,8 @@ async function artFor(save, tick) {
   if (save.pic.kind === 'art') return artOf(save.pic.id, tick);
   const b = await photos.get(save.pic.key); if (!b) throw new Error('photo'); const image = await imageOf(b); return { image, depth: guessDepth(image), paint: .12 };
 }
-const nameOf = s => s.pic.kind === 'build' ? { title: modelOf(s.pic.id).name, artist: '', year: '' } : s.secret ? { title: 'The secret picture', artist: '', year: '' } : s.pic.kind === 'art' ? PICS.find(p => p.id === s.pic.id) : { title: s.pic.title || 'Your photo', artist: '', year: '' };
-const thumbOf = s => s.pic.kind === 'build' ? `art/build-${s.pic.id}.jpg` : s.pic.kind === 'art' ? `art/${s.pic.id}-s.jpg` : s.pic.thumb;
+const nameOf = s => s.pic.kind === 'box' ? { title: boxOf(s.pic.id).name, artist: '', year: '' } : s.pic.kind === 'build' ? { title: modelOf(s.pic.id).name, artist: '', year: '' } : s.secret ? { title: 'The secret picture', artist: '', year: '' } : s.pic.kind === 'art' ? PICS.find(p => p.id === s.pic.id) : { title: s.pic.title || 'Your photo', artist: '', year: '' };
+const thumbOf = s => s.pic.kind === 'box' ? boxArt(s.pic.id) : s.pic.kind === 'build' ? `art/build-${s.pic.id}.jpg` : s.pic.kind === 'art' ? `art/${s.pic.id}-s.jpg` : s.pic.thumb;
 
 // ---- uncovering the next picture ------------------------------------------
 const LOCK = icon('<rect x="5" y="10.500" width="14" height="9.500" rx="2.500"/><path d="M8 10.500V8a4 4 0 018 0v2.500"/>');
@@ -163,7 +164,7 @@ const ui = {
       const el = w.querySelector('.pts'), t0 = performance.now(), dur = game.reduced ? 1 : Math.min(2600, 900 + s.pts * 3); let last = -1;
       const step = async t => { if (w.hidden) return; const f = Math.min(1, (t - t0) / dur), e = 1 - (1 - f) ** 2; el.textContent = '+' + Math.round(s.pts * e); if (target) { const v = Math.round(Math.min(before, pr) + (now - Math.min(before, pr)) * e); line(v); const r = await cover(c, target, v / pr, innerWidth < 720 ? 74 : 120); if (r.k !== last) { if (last >= 0) sound.coin(r.k); last = r.k; } } if (f < 1) requestAnimationFrame(step); else if (won.length) sound.open(); }; requestAnimationFrame(step);
     }
-    $('wNext').onclick = () => { if (won.length) { const id = won[0].id; goHome(); return openSetup({ kind: 'art', id }); } if (B) { goHome(); const q = MODELS.find(q => !store.list().some(g => g.done && g.pic.id === q.id)); return q ? openSetup({ kind: 'build', id: q.id }) : null; } const go = store.list().filter(q => !q.done && q.state && q.placed).sort((a, b) => b.at - a.at)[0]; if (go && !again) return jump(go.id); const mine = PICS.filter(p => store.owns(p.id) && p.id !== s.pic.id), fresh = mine.filter(p => !Object.values(store.games).some(q => q.pic.id === p.id)), L = fresh.length ? fresh : mine; goHome(); openSetup({ kind: 'art', id: L[Math.floor(Math.random() * L.length)].id }); };
+    $('wNext').onclick = () => { if (won.length) { const id = won[0].id; goHome(); return openSetup({ kind: 'art', id }); } if (B) { goHome(); const q = MODELS.find(q => !store.list().some(g => g.done && g.pic.id === q.id)); return q ? openSetup({ kind: 'build', id: q.id }) : null; } const go = store.list().filter(q => !q.done && q.state && q.placed && q.pic.kind !== 'box').sort((a, b) => b.at - a.at)[0]; if (go && !again) return jump(go.id); const mine = PICS.filter(p => store.owns(p.id) && p.id !== s.pic.id), fresh = mine.filter(p => !Object.values(store.games).some(q => q.pic.id === p.id)), L = fresh.length ? fresh : mine; goHome(); openSetup({ kind: 'art', id: L[Math.floor(Math.random() * L.length)].id }); };
     const more = () => { goHome(); openSetup(s.pic); }; if ($('wAgain')) $('wAgain').onclick = more; if ($('wUp')) $('wUp').onclick = () => { if (B) { goHome(); return openSetup(s.pic, null, size + 1); } P.count = size + 1; store.savePrefs(); if (s.pic.kind === 'photo') more(); else { goHome(); openSetup(s.pic); } };
   }
 };
@@ -187,7 +188,7 @@ function askFill(k) { filling = filling?.k === k ? null : { k, rules: game.rules
 
 // ---- home -----------------------------------------------------------------
 const localDay = () => { const d = new Date(); return Math.floor(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 864e5); };
-const nearly = g => { const n = g.cols * g.rows, left = n - (g.placed || 0); return !g.placed ? n + ' pieces, ' + LEVELS[g.level].name : left <= n * .25 ? 'Only ' + left + ' left' : g.placed + ' of ' + n + ' placed'; };
+const nearly = g => { if (g.pic.kind === 'box') return boxLeft(g); const n = g.cols * g.rows, left = n - (g.placed || 0); return !g.placed ? n + ' pieces, ' + LEVELS[g.level].name : left <= n * .25 ? 'Only ' + left + ' left' : g.placed + ' of ' + n + ' placed'; };
 function home() {
   const n = localDay(); day = n < 20812 ? PICS[(n * 11 + 18) % 32] : PICS[(n * 11 + 5) % PICS.length]; const id = 'day' + n, s = store.games[id]; settle();
   $('dayLine').textContent = 'Today’s puzzle, ' + new Date().toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' });
@@ -195,7 +196,7 @@ function home() {
   $('dayGo').textContent = s?.done ? 'See it finished' : s?.placed ? 'Keep going' : 'Play'; $('dayMore').hidden = !!s && !s.done; $('dayMore').textContent = s?.done ? 'Play again' : 'Choose pieces';
   const w = wish(); $('nextBand').hidden = !w;
   if (w) { const pr = priceOf(w.id), b = store.bal(); $('nextT').textContent = w.title; $('nextP').innerHTML = `Your next picture. <b>${pr - b} points</b> to go.`; cover($('nextC'), w, b / pr, innerWidth < 720 ? 150 : 230); }
-  secretBand(); buildBand(); const G = store.list().sort((a, b) => b.at - a.at), go = G.filter(g => !g.done && g.state), dn = G.filter(g => g.done);
+  secretBand(); buildBand(); boxes.band(); const G = store.list().sort((a, b) => b.at - a.at), go = G.filter(g => !g.done && g.state), dn = G.filter(g => g.done);
   $('goingBand').hidden = !go.length;
   $('going').innerHTML = go.map(g => { const m = nameOf(g), t = g.cols * g.rows; return `<div class="card"><button data-id="${esc(g.id)}"><img src="${esc(thumbOf(g))}" alt=""><span style="color:inherit"><b>${esc(m.title)}</b><span>${nearly(g)}</span><div class="bar"><i style="width:${(g.placed || 0) / t * 100}%"></i></div></span></button><button class="rm" data-rm="${esc(g.id)}" aria-label="Remove">${X}</button></div>`; }).join('');
   const best = {}; for (const g of dn) if (g.pic.kind === 'art') { const b = best[g.pic.id], q = [RANK[g.level], g.cols * g.rows]; if (!b || q[0] > b.q[0] || q[0] === b.q[0] && q[1] > b.q[1]) best[g.pic.id] = { q, g }; }
@@ -280,6 +281,7 @@ async function begin() {
 let loadT;
 function veil(on, text, f) { const l = $('load'); if (on) { clearTimeout(loadT); l.classList.remove('off'); $('loadT').textContent = text; $('loadB').style.width = (f ?? .06) * 100 + '%'; } else { $('loadB').style.width = '100%'; l.classList.add('off'); } }
 async function play(save) {
+  if (save.pic.kind === 'box') return playBox(save); boxes.hide();
   sound.wake(); const slow = setTimeout(() => veil(true, 'Cutting the pieces'), 120);
   try {
     const art = await artFor(save, f => { $('loadB').style.width = 6 + f * 80 + '%'; }); veil(true, 'Cutting the pieces', .9); await new Promise(r => setTimeout(r, 30));
@@ -292,7 +294,7 @@ async function play(save) {
 function alertSay(t, ms = 4600) { $('home').append($('say')); $('say').style.position = 'fixed'; say(t, ms); clearTimeout(ui.aT); ui.aT = setTimeout(() => { $('game').append($('say')); $('say').style.position = ''; }, ms + 400); }
 const jump = id => { const g = store.games[id]; if (!g || g === game.save) return closeSheets(); closeSheets(); game.leave(); play(g); };
 function shape() { const w = view.w, h = view.H, wide = w >= 900 && h >= 480; $('game').classList.toggle('wide', wide); $('game').classList.toggle('land', !wide && w > h); }
-function goHome() { const was = game.running && !game.done && game.save; game.leave(); if (was) alertSay('Saved. ' + (was.placed ? was.placed + ' of ' + was.cols * was.rows + ' placed.' : 'It’s under Keep going.'), 2200); use(false); $('game').hidden = true; $('home').hidden = false; home(); poster.show().catch(() => { }); }
+function goHome() { const was = game.running && !game.done && game.save; game.leave(); if (was) alertSay('Saved. ' + (was.pic.kind === 'box' ? 'The box stays just as you left it.' : was.placed ? was.placed + ' of ' + was.cols * was.rows + ' placed.' : 'It’s under Keep going.'), 2200); use(false); boxes.hide(); $('game').hidden = true; $('home').hidden = false; home(); poster.show().catch(() => { }); }
 function closeSheets() { $('setup').hidden = $('prefs').hidden = true; }
 
 function prefsUI() {
@@ -304,11 +306,19 @@ function prefsUI() {
 
 async function boot(state) {
   const url = async u => imageOf(await blobOf(u)); const [pics, sets, felt, wood] = await Promise.all([fetch('art/pictures.json').then(r => r.json()), fetch('art/sets.json').then(r => r.json()), url('tex/felt.jpg'), url('tex/walnut.jpg')]); PICS = pics; SETS = sets; setPictures(pics); $('loadB').style.width = '40%';
-  canvas = document.createElement('canvas'); $('hero').prepend(canvas); mats = { felt, wood }; view = flat.view = new View(canvas, mats); view.setMat(MATS[P.mat][1]); sound.on = P.sound; game = flat.game = new Game(view, ui, $('stage')); window.snugReady = true; window.snug = { piecesIn, get game() { return game; }, get view() { return view; }, openSecret, openSecret3, secFound, store, ui, play, wish, settle, home };
-  store.catchUp(); home(); store.connect(() => { if ($('game').hidden) home(); });
-  new ResizeObserver(() => { if (!$('game').hidden) { view.w = $('stage').clientWidth; view.H = $('stage').clientHeight; shape(); game.resize($('stage').clientWidth, $('stage').clientHeight); measure(); } else poster.size(); }).observe(document.body);
+  canvas = document.createElement('canvas'); $('hero').prepend(canvas); mats = { felt, wood }; view = flat.view = new View(canvas, mats); view.setMat(MATS[P.mat][1]); sound.on = P.sound; game = flat.game = new Game(view, ui, $('stage')); window.snugReady = true; window.snug = { piecesIn, get game() { return game; }, get view() { return view; }, openSecret, openSecret3, secFound, boxes, store, ui, play, wish, settle, home };
+  store.catchUp(); home(); store.connect(() => { if ($('game').hidden && $('bx').hidden) home(); });
+  new ResizeObserver(() => { if (!$('game').hidden) { view.w = $('stage').clientWidth; view.H = $('stage').clientHeight; shape(); game.resize($('stage').clientWidth, $('stage').clientHeight); measure(); } else if (!$('bx').hidden) boxes.resize(); else poster.size(); }).observe(document.body);
   if (state?.open && store.games[state.open]) { await play(store.games[state.open]); return; }
   await poster.show().catch(e => console.error(e)); veil(false);
+}
+
+// ---- puzzle boxes ---------------------------------------------------------
+const boxes = makeBoxScreen({ esc, clock, wish, settle, cover, priceOf, play: s => play(s), goHome: () => goHome() });
+async function playBox(save) {
+  sound.wake(); const slow = setTimeout(() => veil(true, 'Fetching the box'), 120);
+  try { poster.hide(); if (game?.running) game.leave(); $('home').hidden = true; $('game').hidden = true; const b = await boxes.show(save, canvas, flat); view = b.view; game = b.game; view.setMat(MATS[P.mat][1]); await new Promise(r => setTimeout(r, 30)); boxes.start(save); } catch (e) { console.error(e); goHome(); alertSay('That box did not load. Check your connection and try again.'); }
+  clearTimeout(slow); veil(false);
 }
 
 // ---- wiring ---------------------------------------------------------------
@@ -348,7 +358,7 @@ $('tabs').onclick = e => { const b = e.target.closest('button'); if (!b) return;
 $('dname').onchange = e => { const k = typeof game.open === 'number' && game.open >= 0 ? game.open : game.lastOpen; if (game.drawers[k]) { game.drawers[k].name = e.target.value.trim() || 'Drawer ' + (k + 1); game.changed(); } }; $('dname').onkeydown = e => { if (e.key === 'Enter') e.target.blur(); e.stopPropagation(); };
 $('trayBot').onclick = e => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.r) { const f = filling; filling = null; game.fill(f.k, f.rules[b.dataset.r]); } else if (b.dataset.a === 'nofill') { filling = null; trayUI(game); } else if (b.dataset.s) game.sort(b.dataset.s); else if (b.dataset.a === 'table') game.selToTable(); else { game.sel.clear(); game.glowSel(); } };
 addEventListener('keydown', e => {
-  if (e.key === 'Escape') { if (!$('setup').hidden || !$('prefs').hidden) closeSheets(); else if (!$('peek').hidden) $('peek').hidden = true; else if (game?.running) game.shut(); return; } if (!game?.running || game.done || !$('prefs').hidden) return; const k = e.key.toLowerCase();
+  if (e.key === 'Escape') { if (!$('setup').hidden || !$('prefs').hidden) closeSheets(); else if (!$('peek').hidden) $('peek').hidden = true; else if (game?.running && !game.box3d) game.shut(); return; } if (!game?.running || game.box3d || game.done || !$('prefs').hidden) return; const k = e.key.toLowerCase();
   if (k === 'r') { if (game.hold) game.rotate(game.hold.G, game.hold.i); else if (mouse) { const [x, y] = mouse; if (game.overTray(x, y)) { const i = game.trayHit(x, y); if (i != null) game.rotTray(i); } else { const h = game.hit(x, y); if (h) game.rotate(h.G, h.i); } } } else if ((e.ctrlKey || e.metaKey) && k === 'z') { e.preventDefault(); game.undo(); } else if (k === 'h') game.hint(); else if (k === 'f') game.fit(); else if (k === ' ') { e.preventDefault(); $('peek').hidden = !$('peek').hidden; } else if (k >= '1' && k <= '5') game.toggle(+k - 1); else if (k === '0' || k === 'a') game.toggle('all'); else if (k === '+' || k === '=') game.zoomAt(view.w / 2, view.H / 2, 1.25); else if (k === '-') game.zoomAt(view.w / 2, view.H / 2, .8);
 });
 let mouse = null; $('stage').addEventListener('pointermove', e => { if (!game?.running) return; const r = $('stage').getBoundingClientRect(); mouse = [e.clientX - r.left, e.clientY - r.top]; const T = !game.ptr.size && e.pointerType === 'mouse'; if (T && !game.done && game.running) game.hover(game.overTray(...mouse) ? game.trayHit(...mouse) : game.hit(...mouse)?.i ?? null); if (T) $('stage').style.cursor = game.done ? 'grab' : (game.overTray(...mouse) ? game.trayHit(...mouse) != null : game.hit(...mouse)) ? 'grab' : 'default'; else if (game.hold) $('stage').style.cursor = 'grabbing'; });
