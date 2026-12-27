@@ -10,6 +10,7 @@ import leaningTower from './leaning-tower.js';
 import eiffelTower from './eiffel-tower.js';
 import statueOfLiberty from './statue-of-liberty.js';
 import swanCastle from './swan-castle.js';
+import notreDame from './notre-dame.js';
 import secret3 from './secret3.js';
 
-export const MODELS = [lighthouse, stBasils, canalHouses, pagoda, castle, clockTower, tajMahal, leaningTower, eiffelTower, statueOfLiberty, swanCastle], ALL = [...MODELS, secret3];
+export const MODELS = [lighthouse, stBasils, canalHouses, pagoda, castle, clockTower, tajMahal, leaningTower, eiffelTower, statueOfLiberty, swanCastle, notreDame], ALL = [...MODELS, secret3];
