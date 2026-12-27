@@ -11,7 +11,7 @@ These files are spoilers. Never describe how a box opens, or what is hidden in i
 
 ## Before you start
 
-- Start from a real box or lock and say so honestly in `real`, in two or three sentences.
+- Start from a real box or lock, or from an idea of our own built on something true. Say honestly in `real` which it is, in two or three sentences.
 - Write the chain of steps first. **Every step needs a clue the player can find on the box**: something that doesn't line up, a sound, a picture, a word. No step may need blind trial and error.
 - One new idea per box is plenty for an easy one. A hard one joins ideas the player has already met.
 - Read `js/works.js` (the kinds of part, at the top) and two finished boxes: `marble.js` (small) and `essaouira.js` (items, a key, a dial).

@@ -46,8 +46,8 @@ export function feats(g, dailies) {                      // which secret pieces 
 // Buildings have their own secret: more pieces for bigger builds, and six for how you build.
 export const worthBuild = (n, level) => n * RATE[level] + n + finishBonus(n);
 export const FEATS3 = [
-  ['b-clean', 'Finish a building without a single hint.'], ['b-miss', 'Finish a building without putting a piece in the wrong place.'], ['b-roll', 'Place ten pieces in a row on a building without slowing down.'],
-  ['b-both', 'Finish two different buildings.'], ['b-day', 'Finish a building and a painting on the same day.'], ['b-expert', 'Finish a building on Expert.']];
+  ['b-clean', 'Finish a 3D puzzle without a single hint.'], ['b-miss', 'Finish a 3D puzzle without putting a piece in the wrong place.'], ['b-roll', 'Place ten pieces in a row on a 3D puzzle without slowing down.'],
+  ['b-both', 'Finish two different 3D puzzles.'], ['b-day', 'Finish a 3D puzzle and a painting on the same day.'], ['b-expert', 'Finish a 3D puzzle on Expert.']];
 export const buildPieces = (id, s) => id === 'lighthouse' || id === 'st-basils' ? s + 2 : 1;      // secret pieces for the small, middle and large size, the first time
 export function feats3(g, list) {
   const k = [], day = t => new Date(t).toDateString(), dn = list.filter(q => q.done); for (let s = 0; s <= g.step; s++) for (let j = 0; j < buildPieces(g.pic.id, s); j++) k.push(`${g.pic.id}:${s}:${j}`);

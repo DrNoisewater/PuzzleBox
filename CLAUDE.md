@@ -28,7 +28,7 @@ A casual 3D puzzle game. Phones come first, computers matter just as much. `docs
 | `js/carve.js` | Wood, brass, inlay and shapes for making puzzle boxes |
 | `js/boxes/` | One file per puzzle box, easiest first in `index.js`. Spoilers |
 | `js/paint.js` | Brushes for painting buildings: brick, tiles, windows, ivy and so on |
-| `js/buildings/` | One file per building, listed in `index.js` |
+| `js/buildings/` | One file per 3D puzzle, buildings or not, listed in `index.js`. `world-map.js` holds the globe's coastlines |
 | `js/points.js` | Prices, points, secret pieces, set bonus |
 | `js/store.js` | Saving |
 | `art/` | Per painting: `ID.jpg`, `ID-s.jpg` (small), `ID-d.jpg` (depth). Listed in `pictures.json`, grouped by `sets.json` |
@@ -38,7 +38,7 @@ No build step and no framework: plain ES modules, relative paths, three.js 0.170
 
 ## Adding things
 
-Use the skills: `add-painting`, `add-building`, `add-box`, `release`.
+Use the skills: `add-painting`, `add-building`, `add-model` (3D puzzles that are not buildings), `add-box`, `release`.
 
 ## Never break these
 
@@ -63,7 +63,7 @@ If a test for one of these fails, fix the change, not the test. The one exceptio
 - Puzzle boxes are fair: every step has a clue on the box, nobody can get stuck for good, and everything you can do is shown before you start.
 - Points never pad, never buy hints, and can't be farmed.
 - No lives, timers, streak punishments, random boxes or real money.
-- Buildings and monuments, not single-color objects: every piece needs something on it that says where it goes.
+- Nothing in a single color: every piece needs something on it that says where it goes. Buildings, monuments, or things that were really painted and decorated.
 - Words in the game are short, plain and warm. American spelling.
 
 ## Secrets

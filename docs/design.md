@@ -93,16 +93,16 @@ Every kind of puzzle hides a secret of its own. You find its pieces by playing t
 
 ### The secret build
 
-It has its own table and drawer too. The lighthouse and St. Basil’s give 2 pieces for the small size, 3 for the middle and 4 for the large. Every other building gives 1 for each size, and six more come from how you build. It only needs 24, so nobody has to build everything.
+It has its own table and drawer too. The lighthouse and St. Basil’s give 2 pieces for the small size, 3 for the middle and 4 for the large. Every other 3D puzzle gives 1 for each size, and six more come from how you build. It only needs 24, so nobody has to build everything.
 
 | Piece | How you find it |
 | --- | --- |
-| 1 | Finish a building without a single hint |
+| 1 | Finish a 3D puzzle without a single hint |
 | 2 | Finish one without putting a piece in the wrong place |
 | 3 | Place ten pieces in a row without slowing down |
-| 4 | Finish two different buildings |
-| 5 | Finish a building and a painting on the same day |
-| 6 | Finish a building on Expert |
+| 4 | Finish two different 3D puzzles |
+| 5 | Finish a 3D puzzle and a painting on the same day |
+| 6 | Finish a 3D puzzle on Expert |
 
 ### The super secret puzzle box
 
@@ -115,8 +115,8 @@ You can always play something you like, at any size and any level. Only pictures
 |   | Open from the start | Unlocks |
 | --- | --- | --- |
 | Pictures | 28 paintings, plus today’s puzzle | 59 paintings, in any order you choose |
-| Buildings | All seventeen, at every size |   |
-| Puzzle boxes | All nine, in any order |   |
+| 3D puzzles | All twenty-one, at every size |   |
+| Puzzle boxes | All fourteen, in any order |   |
 | Your own photos |   | After your first finished puzzle, even a 12-piece one |
 | Piece counts, 12 to 500 | All of them |   |
 | Easy, Medium, Expert | All of them |   |
@@ -154,7 +154,7 @@ Nobody should ever have to think about saving. Snug saves by itself after every 
 
 - **Switching takes two taps.** The menu shows every puzzle you’ve started. Tap one and it’s on the table as you left it.
 - **The home page keeps pulling you back.** Started puzzles sit under “Keep going”, and near the end they read “Only 9 left”.
-- **Phone to computer.** Paintings and buildings are set up to follow your account between devices. Photo puzzles stay on the device they were made on.
+- **Phone to computer.** Paintings and 3D puzzles are set up to follow your account between devices. Photo puzzles stay on the device they were made on.
 
 ## Drawer rules
 
@@ -196,19 +196,19 @@ A computer is the best way to play, and the phone still has to feel complete. Th
 
 ## 3D puzzles
 
-Buildings come first, and seventeen are in the game: ten of them are famous wonders and landmarks. The Moon is out. It’s nearly all one color, so every piece would look alike.
+Buildings came first, and seventeen are in the game: ten of them are famous wonders and landmarks. Four more puzzles are not buildings at all, but ways to travel: a globe, a balloon, a train and a ship. The Moon is out. It’s nearly all one color, so every piece would look alike.
 
 | Kind | How it plays | Why it’s good | Work |
 | --- | --- | --- | --- |
 | Buildings and monuments | Slide curved pieces onto a plain white model. Drag to turn it, and tap a tower to bring it up close | You can walk around what you made, and night falls and the windows light up when it’s done | Playable now. Each new one is designed by hand |
 | Layered scene | A painting cut into three or four sheets of depth. Finish the back sheet, then the next slides in front | Uses the depth we already have for all 87 paintings | Medium |
-| Globe | Click curved pieces onto a ball. Use an old illustrated map, so every piece has something on it | Uses the same curved pieces as the towers | Small |
+| Things that are not buildings | The same, with a globe, a balloon, a train or a ship on its stand | Curves, sails and wheels feel new in the hand. Each is something that really was painted and decorated, so every piece has something on it | Playable now. Each new one is designed by hand |
 
-The hard part is seeing the spot you need, so the buildings leave room for your hands. Every piece has to go in with the whole building on screen. Bringing one part up close is a convenience, never the only way.
+The hard part is seeing the spot you need, so the models leave room for your hands. Every piece has to go in with the whole model on screen. Bringing one part up close is a convenience, never the only way.
 
-- Parts that sit close together stand apart while you build. When the last piece goes in, they slide together into the finished building.
-- A piece you let go of beside the building waits there. You can turn the building, look for its spot, and pick it up again.
-- A hint turns the building to face you.
+- Parts that sit close together stand apart while you build. When the last piece goes in, they slide together into the finished thing.
+- A piece you let go of beside the model waits there. You can turn the model, look for its spot, and pick it up again.
+- A hint turns the model to face you.
 - Drawers can sort by part, such as “Blue swirl”.
 
 The levels work a little differently here. Pieces never need turning, and the level sets how much color shows on the white model: soft on Easy, faint on Medium, none on Expert.
@@ -235,19 +235,29 @@ The levels work a little differently here. Pieces never need turning, and the le
 | The Great Wall | 68, 113 or 169 | Snow |
 | The Hanging Gardens | 63, 112 or 167 | Blossom petals |
 
-### Which buildings next
+### The four that are not buildings
 
-The best ones give every part its own color or pattern, and have parts that can stand apart while you build. Older landmarks and our own designs are safest, because some modern buildings have rights attached to pictures of them.
+| 3D puzzle | Pieces | When night falls |
+| --- | --- | --- |
+| (counts to come) |   |   |
 
-| Building | Why it would play well |
+In the game they are called “the model”, never “the building”.
+
+### Which ones next
+
+The best ones give every part its own color or pattern, and have parts that can stand apart while you build. Older landmarks and our own designs are safest, because some modern buildings have rights attached to pictures of them. For things that are not buildings, pick ones that were painted or carved all over.
+
+| 3D puzzle | Why it would play well |
 | --- | --- |
 | A windmill in a tulip field | The sails turn when you finish it |
 | A gingerbread house | Every piece has its own candy, so it’s the easiest to start |
 | A crooked haunted house | Each room is a different color, and it’s made for the night ending |
+| A carousel | Every horse has its own colors, and it turns when you finish it |
+| A dragon | Our own design, with scales that change color from head to tail |
 
 ## Puzzle boxes
 
-A real box you hold, turn over, listen to and open. Every one is based on a real kind of puzzle box or lock, and its start page says which.
+A real box you hold, turn over, listen to and open. Most are based on a real kind of puzzle box or lock. A few are our own ideas. The start page says which, and what is true about it.
 
 They run from three gentle moves to a cabinet that takes more than thirty. The first few each teach one idea. The later ones join ideas the player already knows.
 
@@ -290,8 +300,8 @@ All of this progress lands in the same place, so an evening of ring puzzles can 
 | Order | Kind | Why here |
 | --- | --- | --- |
 | 1 | Jigsaws | Playable now |
-| 2 | 3D puzzles | Playable now, with seventeen buildings |
-| 3 | Puzzle boxes | Playable now, with nine boxes. The signature kind: each one is designed by hand and hides something |
+| 2 | 3D puzzles | Playable now, with twenty-one of them |
+| 3 | Puzzle boxes | Playable now, with fourteen boxes. The signature kind: each one is designed by hand and hides something |
 | 4 | Ring puzzles | Quick to build, and works with every painting we have |
 | 5 | Stained glass | A calm one with a beautiful ending |
 | 6 | Wooden blocks | The hardest to make feel good on a touch screen, so it goes last |
@@ -315,18 +325,18 @@ The whole game lives in the [PuzzleBox repo](https://github.com/DrNoisewater/Puz
 | --- | --- |
 | “Add this painting”, with the picture | It’s trimmed and resized, gets its 3D depth, and Claude names its parts |
 | “Add a windmill” | Claude designs it from a working template, then checks every piece can be reached at every size |
-| “Add a puzzle box” | Claude designs it from a real one, and a solver proves it can be opened and nobody can get stuck |
-| “Check everything” | Every painting, building and puzzle box is checked, then the real game is played in a browser |
+| “Add a puzzle box” | Claude designs it from a real one or an idea of our own, and a solver proves it can be opened and nobody can get stuck |
+| “Check everything” | Every painting, 3D puzzle and puzzle box is checked, then the real game is played in a browser |
 | “Release it” | Only what changed goes to the live game |
 
 The checks also protect saved games. They stop a release that would move a secret piece someone has found, or recut a puzzle someone has started.
 
 ## Build order
 
-Eighty-seven paintings, seventeen buildings, nine puzzle boxes and all of their secrets are in the game now. The next step is playing them and tuning the feel.
+Eighty-seven paintings, twenty-one 3D puzzles, fourteen puzzle boxes and all of their secrets are in the game now. The next step is playing them and tuning the feel.
 
-1. **In the game now.** Points, named parts, uncovering pictures, earned hints, drawer rules, switching puzzles, three screen layouts, 87 paintings in sets, seventeen buildings, nine puzzle boxes with something hidden in each, the secret picture and the secret build.
-1. **Next: tune by playing.** Finish two paintings and a building at different sizes, and open the boxes in order. Note where it drags or where a clue is missing, then adjust.
+1. **In the game now.** Points, named parts, uncovering pictures, earned hints, drawer rules, switching puzzles, three screen layouts, 87 paintings in sets, twenty-one 3D puzzles, fourteen puzzle boxes with something hidden in each, the secret picture and the secret build.
+1. **Next: tune by playing.** Finish two paintings and a 3D puzzle at different sizes, and open the boxes in order. Note where it drags or where a clue is missing, then adjust.
 1. **Then the Puzzle Box front page.** With three kinds of puzzle in the game, it has a job to do.
 1. **After that,** ring puzzles.
 1. **Last,** the super secret puzzle box, once every kind has its secret.
@@ -340,5 +350,5 @@ The game already works the way each suggestion describes, except the last two, w
 - [ ] **Photos:** open after the first finished puzzle, or later? Suggested: after the first.
 - [ ] **Locked paintings:** is 59 locked and 28 open the right split? Suggested: keep it for now.
 - [ ] **Replays:** should a repeat at the same size pay less? Suggested: yes.
-- [ ] **Next buildings:** which three? Suggested: the windmill, the gingerbread house and the haunted house.
+- [ ] **Next 3D puzzles:** which three? Suggested: the windmill, the gingerbread house and the haunted house.
 - [ ] **The name:** move to Puzzle Box now that there are three kinds of puzzle? Suggested: yes, together with the front page.
