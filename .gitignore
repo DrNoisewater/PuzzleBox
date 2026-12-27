@@ -2,3 +2,6 @@ __pycache__/
 *.pyc
 dev/out/
 .DS_Store
+
+# Helpers work in their own copies here
+.claude/worktrees/
