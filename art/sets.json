@@ -26,5 +26,9 @@
 {
 "id": "streets",
 "name": "City streets"
+},
+{
+"id": "wonders",
+"name": "Wonders of the world"
 }
 ]
