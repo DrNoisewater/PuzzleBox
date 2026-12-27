@@ -1,4 +1,4 @@
-# Snug design doc
+# Puzzle Box design doc
 
 > A copy for reading here and in Claude Code. The [live doc](https://claude.ai/artifact/C4fGoHbX7vHYmaQiGHSnkX) has the diagrams and is the one to edit.
 
@@ -6,7 +6,7 @@
 
 ## The goal
 
-Snug should make you want to finish the picture you started. It does that by turning one long job into many small finishes, each with its own payoff.
+Puzzle Box should make you want to finish the picture you started. It does that by turning one long job into many small finishes, each with its own payoff.
 
 *(Diagram in the live doc: the core loop · 6 steps, with a short loop inside the long one)*
 
@@ -16,7 +16,7 @@ The highlighted step is the one most jigsaw apps skip, and it matters most. Ever
 
 The middle is the danger zone. In one [2011 study](https://www.kellogg.northwestern.edu/faculty/research/detail/2011/stuck-in-the-middle-the-psychophysics-of-goal-pursuit), motivation was strong at the start and near the end of a goal, and weakest about halfway.
 
-| Moment | Why they stop | What Snug does |
+| Moment | Why they stop | What Puzzle Box does |
 | --- | --- | --- |
 | First minute | A pile of pieces and no idea where to begin | Points straight at the frame: “Frame, 24 to go” |
 | The middle | The end is far off and every piece looks alike | Splits the picture into named parts, so something is always nearly done |
@@ -25,7 +25,7 @@ The middle is the danger zone. In one [2011 study](https://www.kellogg.northwest
 | Last ten pieces | Nothing, this part pulls by itself | Counts down and builds the sound toward the finish |
 | After the finish | No reason to start another | Shows how close the next picture is |
 
-A head start helps too. In a [car wash test](https://www.coglode.com/nuggets/endowed-progress-effect), 34% of people finished a loyalty card that came with two stamps already on it, against 19% for a blank card needing the same number of washes. So Snug always shows points already counting toward the next picture.
+A head start helps too. In a [car wash test](https://www.coglode.com/nuggets/endowed-progress-effect), 34% of people finished a loyalty card that came with two stamps already on it, against 19% for a blank card needing the same number of washes. So Puzzle Box always shows points already counting toward the next picture.
 
 ## The rewards
 
@@ -150,7 +150,7 @@ Players can change the picture underneath and the glow at any time, on any level
 
 ## Saving and switching
 
-Nobody should ever have to think about saving. Snug saves by itself after every move, including which drawer each piece is in.
+Nobody should ever have to think about saving. Puzzle Box saves by itself after every move, including which drawer each piece is in.
 
 - **Switching takes two taps.** The menu shows every puzzle you’ve started. Tap one and it’s on the table as you left it.
 - **The home page keeps pulling you back.** Started puzzles sit under “Keep going”, and near the end they read “Only 9 left”.
@@ -298,7 +298,7 @@ Puzzle Box is worth doing if it stays small. Aim for about six kinds, each as fi
 
 *(Diagram in the live doc: the Puzzle Box plan · 6 kinds, 3 playable now)*
 
-All of this progress lands in the same place, so an evening of ring puzzles can still uncover a painting. Snug keeps its name as the jigsaw compartment.
+All of this progress lands in the same place, so an evening of ring puzzles can still uncover a painting. The whole game is called Puzzle Box. It was called Snug until December 27, 2026.
 
 | Order | Kind | Why here |
 | --- | --- | --- |
@@ -311,7 +311,7 @@ All of this progress lands in the same place, so an evening of ring puzzles can 
 
 ## What we leave out
 
-These all lift the numbers in other games by making people feel bad. Snug should be something people are glad they opened.
+These all lift the numbers in other games by making people feel bad. Puzzle Box should be something people are glad they opened.
 
 - Lives, energy or waiting to play
 - Countdown clocks

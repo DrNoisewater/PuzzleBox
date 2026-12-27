@@ -2,13 +2,13 @@
 
 A box of calm, beautiful puzzles for phones and computers. It holds jigsaws you play in 3D, famous buildings, a globe, a train and more that you put together piece by piece, and puzzle boxes you turn, shake, knock on and open.
 
-![The home page, a jigsaw, a castle being built, and the canal houses at night](docs/snug.jpg)
+![The home page, a jigsaw, a castle being built, and the canal houses at night](docs/puzzle-box.jpg)
 
 87 paintings in ten sets, from 12 to 500 pieces. Twenty-one 3D puzzles, from the Eiffel Tower to a steam train, each in three sizes. Fourteen puzzle boxes, from gentle to very hard. Your own photos too.
 
 ## Play it
 
-- **Live:** [Snug on Claude](https://claude.ai/artifact/Lum7DKFFbqjSGdQntDKReg). Progress is set up to follow your account.
+- **Live:** [Puzzle Box on Claude](https://claude.ai/artifact/Lum7DKFFbqjSGdQntDKReg). Progress is set up to follow your account.
 - **From this folder:** `python3 dev/serve.py`, then open http://localhost:8000. Add `--lan` to try it on a phone on the same Wi-Fi. Progress stays on that device.
 
 There is nothing to build or install to play. It's plain JavaScript modules and [three.js](https://threejs.org).

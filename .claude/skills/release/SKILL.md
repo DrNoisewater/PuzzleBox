@@ -1,6 +1,6 @@
 ---
 name: release
-description: Put the current version of Snug live. Use for "release it", "publish", "update the live game".
+description: Put the current version of Puzzle Box live. Use for "release it", "publish", "update the live game".
 ---
 
 # Release

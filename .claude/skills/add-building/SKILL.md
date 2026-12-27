@@ -1,6 +1,6 @@
 ---
 name: add-building
-description: Design a new building or monument for Snug's 3D puzzles, or improve the look or spacing of one. Use for "add a windmill", "more 3D puzzles", "this part is hard to reach".
+description: Design a new building or monument for Puzzle Box's 3D puzzles, or improve the look or spacing of one. Use for "add a windmill", "more 3D puzzles", "this part is hard to reach".
 ---
 
 # Add a building

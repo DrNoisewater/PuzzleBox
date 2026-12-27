@@ -1,6 +1,6 @@
 ---
 name: add-painting
-description: Add a painting to Snug's jigsaws, or fix one that's there (its depth, named parts, price or set). Use for "add this painting", "more jigsaws", "add some Klimt".
+description: Add a painting to Puzzle Box's jigsaws, or fix one that's there (its depth, named parts, price or set). Use for "add this painting", "more jigsaws", "add some Klimt".
 ---
 
 # Add a painting

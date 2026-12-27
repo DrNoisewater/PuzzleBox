@@ -1,4 +1,4 @@
-# Puzzle Box / Snug
+# Puzzle Box
 
 A casual 3D puzzle game. Phones come first, computers matter just as much. `docs/design.md` holds the reasoning behind every rule; read it before changing how the game plays.
 
@@ -49,7 +49,8 @@ Saved games are tiny. They hold a seed and a list of placed pieces, so the code 
 3. `art/pictures.json`: only add at the end. Never reorder, remove or rename an `id`. The daily puzzle and the secret pieces count on the order.
 4. `js/buildings/index.js`: keep the first two buildings first.
 5. The part names, notches and starting places of a puzzle box that is live. Saved boxes hold them. Looks, words and clues can change freely.
-6. Points in `store.me` only ever get added to, so two devices can merge. Don't store a plain balance.
+6. The storage name `snug1` in `js/store.js`. The game was called Snug until December 2026, and the code still says so in places (`window.snug`, `SNUG_SLOW`). Players never see it, and renaming the storage would lose every saved game.
+7. Points in `store.me` only ever get added to, so two devices can merge. Don't store a plain balance.
 
 If a test for one of these fails, fix the change, not the test. The one exception is a building that has never been live: take its entry out of `solids.json` and rerun.
 
