@@ -9,6 +9,7 @@ import tajMahal from './taj-mahal.js';
 import colosseum from './colosseum.js';
 import petra from './petra.js';
 import chichenItza from './chichen-itza.js';
+import greatWall from './great-wall.js';
 import secret3 from './secret3.js';
 
-export const MODELS = [lighthouse, stBasils, canalHouses, pagoda, castle, clockTower, tajMahal, colosseum, petra, chichenItza], ALL = [...MODELS, secret3];
+export const MODELS = [lighthouse, stBasils, canalHouses, pagoda, castle, clockTower, tajMahal, colosseum, petra, chichenItza, greatWall], ALL = [...MODELS, secret3];
