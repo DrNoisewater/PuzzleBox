@@ -32,6 +32,15 @@ It is the same kind of file as a building, in the same folder (`js/buildings/`),
 - **One long part.** Past about 40 pieces a part stops feeling like a small finish. Split it.
 - Curves need `fine: 2` or more when pieces look faceted, and `sharp: 2` where faces, letters or a map are painted small. Watch the triangle limit.
 
+## Look twice at these
+
+Finished ones to read: `globe.js` (a ball, a map), `balloon.js` (bands and a painted skin), `steam-train.js` (parts lying down, a whole scene), `tall-ship.js` (a hull, sails, rigging).
+
+- **The stand is half the picture.** Paint its ground or sea with grass, paths, water and foam. A flat green or blue disc makes a fine model look like a toy.
+- **Figures and animals** need a neck, legs with joints and a face. Balls on sticks look cheap next to a painted model. Fewer, better ones.
+- **One hull, one curve.** Bands of a hull have to share the same outline where they meet, or the ship reads as a stack of trays.
+- Look at the home page picture last, small. The whole stand should be in it, with room round the edges.
+
 ## Words
 
 The game calls it by its `name`, and otherwise "the model". Don't write "building" in anything a player reads about it.

@@ -239,7 +239,10 @@ The levels work a little differently here. Pieces never need turning, and the le
 
 | 3D puzzle | Pieces | When night falls |
 | --- | --- | --- |
-| (counts to come) |   |   |
+| The explorer’s globe | 55, 93 or 163 | Drifting lights |
+| The first balloon | 58, 100 or 162 | Drifting lights |
+| The steam train | 58, 95 or 167 | Snow |
+| The tall ship | 82, 124 or 177 | Snow |
 
 In the game they are called “the model”, never “the building”.
 
